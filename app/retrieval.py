@@ -1,16 +1,17 @@
-"""Retrieval: pass/flag SQL filters, BM25, TF-IDF/embedding cosine, and RRF fusion (Section 3.3)."""
+"""Retrieval: pass/flag SQL filters, BM25, dense embeddings, TF-IDF, and RRF fusion (Section 3.3)."""
 
 from __future__ import annotations
 
 import json
 import re
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Sequence, Tuple
 
 import numpy as np
 from rank_bm25 import BM25Okapi
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from .embeddings import blob_to_vec, encode_query, encode_texts
 from .parser import BriefRequirement
 from .store import get_connection
 
@@ -22,13 +23,13 @@ def tokenize(text: str) -> List[str]:
 
 
 def load_pool(db_path: str | Path | None = None) -> Tuple[List[Dict[str, object]], Dict[str, List[Dict[str, object]]]]:
-    """Load all candidates and their cv_lines (grouped by candidate_id) from SQLite."""
+    """Load all candidates (including embedding BLOBs) and cv_lines from SQLite."""
     with get_connection(db_path) as conn:
         cand_rows = conn.execute(
             """
             SELECT id, synthetic_name, city, willing_to_relocate,
                    current_ctc_lpa, expected_ctc_lpa, notice_days,
-                   total_exp_years, current_title, skills_json, cv_text
+                   total_exp_years, current_title, skills_json, cv_text, embedding
             FROM candidates
             ORDER BY id
             """
@@ -51,6 +52,7 @@ def load_pool(db_path: str | Path | None = None) -> Tuple[List[Dict[str, object]
             "current_title": r["current_title"],
             "skills": json.loads(r["skills_json"]),
             "cv_text": r["cv_text"],
+            "embedding": r["embedding"],
         })
 
     lines_by_id: Dict[str, List[Dict[str, object]]] = {}
@@ -68,23 +70,26 @@ def passes_filters(candidate: Dict[str, object], req: BriefRequirement) -> bool:
 
     Near-misses within soft margins survive here so Section 3.6 flags them.
     """
-    # City: same city OR willing_to_relocate is true
     if req.city is not None:
         cand_city = str(candidate["city"]).strip().lower()
         if cand_city != req.city.strip().lower() and not bool(candidate["willing_to_relocate"]):
             return False
 
-    # CTC: expected_ctc <= 1.15 * band max (candidates asking below band min also pass)
+    # If the brief has an inverted CTC range (e.g. 12-8 LPA), use the higher value
+    # as band max so valid candidates are not silently excluded before conflict resolution.
     if req.ctc_max_lpa is not None:
-        if float(candidate["expected_ctc_lpa"]) > 1.15 * float(req.ctc_max_lpa):
+        band_max = (
+            max(float(req.ctc_min_lpa), float(req.ctc_max_lpa))
+            if req.ctc_min_lpa is not None
+            else float(req.ctc_max_lpa)
+        )
+        if float(candidate["expected_ctc_lpa"]) > 1.15 * band_max:
             return False
 
-    # Notice: notice_days <= limit + 30
     if req.notice_days_max is not None:
         if int(candidate["notice_days"]) > int(req.notice_days_max) + 30:
             return False
 
-    # Experience: total_exp_years >= minimum - 1
     if req.experience_years_min is not None:
         if float(candidate["total_exp_years"]) < float(req.experience_years_min) - 1.0:
             return False
@@ -96,7 +101,6 @@ def apply_filters(
     candidates: Sequence[Dict[str, object]],
     req: BriefRequirement,
 ) -> Tuple[List[Dict[str, object]], int]:
-    """Return (passing_candidates, excluded_count)."""
     passed = [c for c in candidates if passes_filters(c, req)]
     return passed, len(candidates) - len(passed)
 
@@ -121,30 +125,64 @@ def rank_bm25(candidates: Sequence[Dict[str, object]], query_text: str) -> List[
     bm25 = BM25Okapi(docs)
     q_tokens = tokenize(query_text)
     scores = bm25.get_scores(q_tokens) if q_tokens else np.zeros(len(candidates))
-    ranked = sorted(
+    return sorted(
         [(str(c["id"]), float(scores[i])) for i, c in enumerate(candidates)],
         key=lambda x: (-x[1], x[0]),
     )
-    return ranked
 
 
-def rank_dense_or_tfidf(
+def rank_embeddings(
     candidates: Sequence[Dict[str, object]],
     query_text: str,
-) -> Tuple[List[Tuple[str, float]], str]:
-    """Semantic vector similarity using TF-IDF cosine (fast, offline, deterministic)."""
+) -> Tuple[List[Tuple[str, float]], bool]:
+    """Rank candidates by cosine similarity using stored all-MiniLM-L6-v2 vectors."""
     if not candidates:
-        return [], "tfidf_cosine"
+        return [], False
+    q_vec = encode_query(query_text)
+    if q_vec is None:
+        return [], False
+
+    vecs: List[np.ndarray] = []
+    missing_indices: List[int] = []
+    for i, c in enumerate(candidates):
+        v = blob_to_vec(c.get("embedding"))  # type: ignore[arg-type]
+        if v is not None and v.shape == q_vec.shape:
+            vecs.append(v)
+        else:
+            vecs.append(np.zeros_like(q_vec))
+            missing_indices.append(i)
+
+    if missing_indices:
+        missing_texts = [str(candidates[i]["cv_text"]) for i in missing_indices]
+        enc = encode_texts(missing_texts)
+        if enc is None:
+            return [], False
+        for pos, cand_idx in enumerate(missing_indices):
+            vecs[cand_idx] = enc[pos]
+
+    mat = np.vstack(vecs)
+    sims = mat @ q_vec
+    return sorted(
+        [(str(c["id"]), float(sims[i])) for i, c in enumerate(candidates)],
+        key=lambda x: (-x[1], x[0]),
+    ), True
+
+
+def rank_tfidf(
+    candidates: Sequence[Dict[str, object]],
+    query_text: str,
+) -> List[Tuple[str, float]]:
+    if not candidates:
+        return []
     texts = [str(c["cv_text"]) for c in candidates]
     vec = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1)
     mat = vec.fit_transform(texts)
     q_vec = vec.transform([query_text])
     sims = (mat @ q_vec.T).toarray().ravel()
-    ranked = sorted(
+    return sorted(
         [(str(c["id"]), float(sims[i])) for i, c in enumerate(candidates)],
         key=lambda x: (-x[1], x[0]),
     )
-    return ranked, "tfidf_cosine"
 
 
 def reciprocal_rank_fusion(
@@ -152,7 +190,6 @@ def reciprocal_rank_fusion(
     k: int = 60,
     top_n: int = 50,
 ) -> List[Tuple[str, float]]:
-    """Combine ranked lists via Reciprocal Rank Fusion: sum(1 / (k + rank))."""
     scores: Dict[str, float] = {}
     for ranked in rankings:
         for rank_idx, (cid, _) in enumerate(ranked, start=1):
@@ -166,7 +203,6 @@ def retrieve_baseline_a(
     raw_brief: str,
     top_n: int = 12,
 ) -> List[str]:
-    """Baseline A: BM25 on raw brief text, no filters."""
     return [cid for cid, _ in rank_bm25(candidates, raw_brief)[:top_n]]
 
 
@@ -176,7 +212,6 @@ def retrieve_baseline_b(
     raw_brief: str = "",
     top_n: int = 12,
 ) -> Tuple[List[str], int]:
-    """Baseline B: pass/flag filters + BM25 on structured query."""
     passed, excluded = apply_filters(candidates, req)
     query = build_structured_query(req, raw_brief)
     return [cid for cid, _ in rank_bm25(passed, query)[:top_n]], excluded
@@ -187,11 +222,27 @@ def retrieve_hybrid(
     req: BriefRequirement,
     raw_brief: str = "",
     top_n: int = 50,
+    include_tfidf: bool = False,
+    force_tfidf_fallback: bool = False,
 ) -> Tuple[List[Tuple[str, float]], int, str]:
-    """Filters + BM25 + TF-IDF/embedding cosine fused with RRF."""
+    """Filters + BM25 + dense embedding cosine (optional TF-IDF) fused with RRF (k=60)."""
     passed, excluded = apply_filters(candidates, req)
     query = build_structured_query(req, raw_brief)
     bm25_ranked = rank_bm25(passed, query)
-    vec_ranked, vec_mode = rank_dense_or_tfidf(passed, query)
-    fused = reciprocal_rank_fusion([bm25_ranked, vec_ranked], k=60, top_n=top_n)
-    return fused, excluded, vec_mode
+    lists: List[Sequence[Tuple[str, float]]] = [bm25_ranked]
+    modes: List[str] = ["bm25"]
+
+    emb_used = False
+    if not force_tfidf_fallback:
+        emb_ranked, emb_used = rank_embeddings(passed, raw_brief or query)
+        if emb_used:
+            lists.append(emb_ranked)
+            modes.append("all-MiniLM-L6-v2")
+
+    if include_tfidf or not emb_used:
+        tfidf_ranked = rank_tfidf(passed, query)
+        lists.append(tfidf_ranked)
+        modes.append("tfidf_cosine")
+
+    fused = reciprocal_rank_fusion(lists, k=60, top_n=top_n)
+    return fused, excluded, "+".join(modes)

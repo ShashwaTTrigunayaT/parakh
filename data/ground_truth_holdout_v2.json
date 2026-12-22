@@ -1,0 +1,152 @@
+{
+  "seed": 9901,
+  "total_candidates": 200,
+  "embedded_count": 200,
+  "briefs": {
+    "V01": {
+      "good_ids": [
+        "HV2-0001",
+        "HV2-0002",
+        "HV2-0003",
+        "HV2-0004",
+        "HV2-0005",
+        "HV2-0006"
+      ],
+      "near_miss_ids": [
+        "HV2-0007",
+        "HV2-0008",
+        "HV2-0009",
+        "HV2-0010",
+        "HV2-0011",
+        "HV2-0012"
+      ],
+      "planted_flags": {
+        "HV2-0010": [
+          "Notice mismatch"
+        ],
+        "HV2-0011": [
+          "CTC out of band"
+        ],
+        "HV2-0012": [
+          "Location"
+        ]
+      }
+    },
+    "V02": {
+      "good_ids": [
+        "HV2-0013",
+        "HV2-0014",
+        "HV2-0015",
+        "HV2-0016",
+        "HV2-0017",
+        "HV2-0018"
+      ],
+      "near_miss_ids": [
+        "HV2-0019",
+        "HV2-0020",
+        "HV2-0021",
+        "HV2-0022",
+        "HV2-0023",
+        "HV2-0024"
+      ],
+      "planted_flags": {
+        "HV2-0022": [
+          "Notice mismatch"
+        ],
+        "HV2-0023": [
+          "CTC out of band"
+        ],
+        "HV2-0024": [
+          "Location"
+        ]
+      }
+    },
+    "V03": {
+      "good_ids": [
+        "HV2-0025",
+        "HV2-0026",
+        "HV2-0027",
+        "HV2-0028",
+        "HV2-0029",
+        "HV2-0030"
+      ],
+      "near_miss_ids": [
+        "HV2-0031",
+        "HV2-0032",
+        "HV2-0033",
+        "HV2-0034",
+        "HV2-0035",
+        "HV2-0036"
+      ],
+      "planted_flags": {
+        "HV2-0034": [
+          "Notice mismatch"
+        ],
+        "HV2-0035": [
+          "CTC out of band"
+        ],
+        "HV2-0036": [
+          "Location"
+        ]
+      }
+    },
+    "V04": {
+      "good_ids": [
+        "HV2-0037",
+        "HV2-0038",
+        "HV2-0039",
+        "HV2-0040",
+        "HV2-0041",
+        "HV2-0042"
+      ],
+      "near_miss_ids": [
+        "HV2-0043",
+        "HV2-0044",
+        "HV2-0045",
+        "HV2-0046",
+        "HV2-0047",
+        "HV2-0048"
+      ],
+      "planted_flags": {
+        "HV2-0046": [
+          "Notice mismatch"
+        ],
+        "HV2-0047": [
+          "CTC out of band"
+        ],
+        "HV2-0048": [
+          "Location"
+        ]
+      }
+    },
+    "V05": {
+      "good_ids": [
+        "HV2-0049",
+        "HV2-0050",
+        "HV2-0051",
+        "HV2-0052",
+        "HV2-0053",
+        "HV2-0054"
+      ],
+      "near_miss_ids": [
+        "HV2-0055",
+        "HV2-0056",
+        "HV2-0057",
+        "HV2-0058",
+        "HV2-0059",
+        "HV2-0060"
+      ],
+      "planted_flags": {
+        "HV2-0058": [
+          "Notice mismatch"
+        ],
+        "HV2-0059": [
+          "CTC out of band"
+        ],
+        "HV2-0060": [
+          "Location"
+        ]
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@
   "seed_background": 42,
   "seed_planted": 2026,
   "total_candidates": 600,
+  "embedded_count": 0,
   "briefs": {
     "B01": {
       "good_ids": [

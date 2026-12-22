@@ -1,0 +1,77 @@
+[
+  {
+    "id": "V01",
+    "category": "holdout_v2_slack",
+    "role_family": "sales",
+    "brief_text": "quick ping — our consumer goods distributor partner needs someone to own regional dealer networks in surat. ideally 6 to 8 years in the field. comp band is ₹10L to 14L, joining within 45 days. bonus if they've dealt with big-box supermarket chains (modern trade). ping me back with profiles.",
+    "expected": {
+      "title": null,
+      "industry": "FMCG",
+      "city": "Surat",
+      "experience_years_min": 6.0,
+      "ctc_min_lpa": 10.0,
+      "ctc_max_lpa": 14.0,
+      "notice_days_max": 45
+    }
+  },
+  {
+    "id": "V02",
+    "category": "holdout_v2_memo",
+    "role_family": "accounts",
+    "brief_text": "BACKFILL REQ | Finance Manager | Kochi | FinTech team\nLooking for 7+ yrs closing books, statutory audit, MIS reporting.\nPackage ceiling: 18 LPA (floor 13 LPA).\nNotice: 2 months ok.",
+    "expected": {
+      "title": "Finance Manager",
+      "industry": "BFSI",
+      "city": "Kochi",
+      "experience_years_min": 7.0,
+      "ctc_min_lpa": 13.0,
+      "ctc_max_lpa": 18.0,
+      "notice_days_max": 60
+    }
+  },
+  {
+    "id": "V03",
+    "category": "holdout_v2_founder_note",
+    "role_family": "it_support",
+    "brief_text": "Hey, our cloud product team in Chandigarh is growing fast and endpoints are piling up. We need a Service Desk Analyst who lives in Jira and ServiceNow and handles Active Directory. 2–4 years works. Salary around 700000/yr. Immediate joiner strongly preferred.",
+    "expected": {
+      "title": "Service Desk Analyst",
+      "industry": null,
+      "city": "Chandigarh",
+      "experience_years_min": 2.0,
+      "ctc_min_lpa": 7.0,
+      "ctc_max_lpa": 7.0,
+      "notice_days_max": 0
+    }
+  },
+  {
+    "id": "V04",
+    "category": "holdout_v2_bullets",
+    "role_family": "quality",
+    "brief_text": "Position: Quality Control Engineer\nSite: Lucknow facility (Healthcare devices)\nExperience: min 4 years\nCore focus:\n- root cause analysis\n- CAPA closure\n- ISO 9001 audits\nBudget: 7–9.5 lacs\nMax wait time to join: 30 days",
+    "expected": {
+      "title": "Quality Control Engineer",
+      "industry": "Healthcare",
+      "city": "Lucknow",
+      "experience_years_min": 4.0,
+      "ctc_min_lpa": 7.0,
+      "ctc_max_lpa": 9.5,
+      "notice_days_max": 30
+    }
+  },
+  {
+    "id": "V05",
+    "category": "holdout_v2_terse_email",
+    "role_family": "supply_chain",
+    "brief_text": "Fwd: urgent Logistics Coordinator @ Thane. 3PL background. Needs freight forwarding + WMS + demand planning. 3+ yrs, budget up to 9 LPA, notice 30 days max.",
+    "expected": {
+      "title": "Logistics Coordinator",
+      "industry": "Logistics",
+      "city": "Thane",
+      "experience_years_min": 3.0,
+      "ctc_min_lpa": null,
+      "ctc_max_lpa": 9.0,
+      "notice_days_max": 30
+    }
+  }
+]

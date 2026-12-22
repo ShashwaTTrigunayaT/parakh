@@ -92,6 +92,12 @@ def test_indian_brief_formats_and_conflict_rules():
     c_notice = parse_brief_rules("Accountant Mumbai. Immediate joiner needed, notice period 60 days.")
     assert "immediate_vs_notice" in c_notice.conflicts
 
+    # H04 fix: specific sector overrides generic facility noun "plant"
+    h04 = parse_brief_rules("Operations Manager wanted for Nagpur plant (Automotive). 5+ years experience.")
+    assert h04.industry == "Automotive"
+    bare_plant = parse_brief_rules("Plant Manager needed for client plant in Chennai.")
+    assert bare_plant.industry == "Manufacturing"
+
 
 # ---------------------------------------------------------------------------
 # Rule-based parser & schema validation tests (Section 3.1 & Section 6)

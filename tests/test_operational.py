@@ -12,7 +12,7 @@ from data.generate import generate_dataset
 def test_operational_endpoints_end_to_end(tmp_path, monkeypatch):
     db_file = tmp_path / "ops.db"
     monkeypatch.setenv("BTS_DB_PATH", str(db_file))
-    generate_dataset(db_path=db_file)
+    generate_dataset(db_path=db_file, compute_embeddings=False)
     client = TestClient(app_main.app)
 
     # 1. Sample briefs list

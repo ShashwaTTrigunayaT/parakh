@@ -83,11 +83,13 @@ def compute_flags(
         })
 
     expected_ctc = float(candidate.get("expected_ctc_lpa", 0.0))
-    if req.ctc_max_lpa is not None and expected_ctc > req.ctc_max_lpa:
-        flags.append({
-            "type": "CTC out of band",
-            "reason": f"Expected CTC ({expected_ctc:.1f} LPA) is above the band max ({req.ctc_max_lpa:.1f} LPA).",
-        })
+    if req.ctc_max_lpa is not None:
+        band_max = max(req.ctc_min_lpa, req.ctc_max_lpa) if req.ctc_min_lpa is not None else req.ctc_max_lpa
+        if expected_ctc > band_max:
+            flags.append({
+                "type": "CTC out of band",
+                "reason": f"Expected CTC ({expected_ctc:.1f} LPA) is above the band max ({band_max:.1f} LPA).",
+            })
 
     gap_months = detect_date_gap_months(cv_lines)
     if gap_months > 6:

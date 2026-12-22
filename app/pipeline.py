@@ -10,7 +10,7 @@ from .evidence import select_evidence_lines
 from .flags import compute_flags
 from .parser import BriefRequirement
 from .rerank import rerank_candidates
-from .retrieval import build_structured_query, load_pool, rank_bm25, rank_dense_or_tfidf, reciprocal_rank_fusion, retrieve_hybrid
+from .retrieval import build_structured_query, load_pool, passes_filters, rank_bm25, rank_embeddings, rank_tfidf, reciprocal_rank_fusion, retrieve_hybrid
 
 
 def run_shortlist_pipeline(
@@ -22,8 +22,11 @@ def run_shortlist_pipeline(
     candidates_cache: Optional[List[Dict[str, object]]] = None,
     lines_cache: Optional[Dict[str, List[Dict[str, object]]]] = None,
     override_ids: Optional[List[str]] = None,
+    include_tfidf: bool = False,
+    force_tfidf_fallback: bool = False,
+    force_rerank_fallback: bool = False,
 ) -> Dict[str, object]:
-    """Run filters -> BM25+vector RRF -> rerank -> verbatim evidence -> flags."""
+    """Run filters -> BM25+embeddings(+optional TF-IDF) RRF -> rerank -> verbatim evidence -> flags."""
     t0 = time.perf_counter()
 
     if candidates_cache is not None and lines_cache is not None:
@@ -37,19 +40,30 @@ def run_shortlist_pipeline(
 
     override_set = set(override_ids or [])
     if override_set:
-        from .retrieval import passes_filters
         passed = [c for c in candidates if passes_filters(c, req) or str(c["id"]) in override_set]
         excluded_count = pool_size - len(passed)
         query = build_structured_query(req, raw_brief)
-        bm25_ranked = rank_bm25(passed, query)
-        vec_ranked, vec_mode = rank_dense_or_tfidf(passed, query)
-        fused_top = reciprocal_rank_fusion([bm25_ranked, vec_ranked], k=60, top_n=top_k_retrieve)
+        lists = [rank_bm25(passed, query)]
+        modes = ["bm25"]
+        emb_used = False
+        if not force_tfidf_fallback:
+            emb_ranked, emb_used = rank_embeddings(passed, raw_brief or query)
+            if emb_used:
+                lists.append(emb_ranked)
+                modes.append("all-MiniLM-L6-v2")
+        if include_tfidf or not emb_used:
+            lists.append(rank_tfidf(passed, query))
+            modes.append("tfidf_cosine")
+        fused_top = reciprocal_rank_fusion(lists, k=60, top_n=top_k_retrieve)
+        vec_mode = "+".join(modes)
     else:
         fused_top, excluded_count, vec_mode = retrieve_hybrid(
             candidates,
             req,
             raw_brief=raw_brief,
             top_n=top_k_retrieve,
+            include_tfidf=include_tfidf,
+            force_tfidf_fallback=force_tfidf_fallback,
         )
     filtered_in = pool_size - excluded_count
 
@@ -60,6 +74,7 @@ def run_shortlist_pipeline(
         req,
         raw_brief=raw_brief,
         top_k=top_k_final,
+        force_fallback=force_rerank_fallback,
     )
 
     shortlist: List[Dict[str, object]] = []

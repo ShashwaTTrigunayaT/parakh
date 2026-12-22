@@ -1,15 +1,13 @@
-# Stage 1 core dependencies (Python 3.12.10 in dev environment; blueprint targets 3.11+)
+# Core API & test dependencies (Python 3.12.10 in dev environment; supports 3.11+)
 fastapi==0.115.6
 uvicorn==0.34.0
 pydantic==2.10.4
 pytest==8.3.4
 httpx==0.28.1
 
-# Stage 2 retrieval & evaluation dependencies
+# Stage 2 retrieval, embeddings, and cross-encoder rerank
 numpy>=2.0.0
 rank-bm25==0.2.2
 scikit-learn>=1.5.0
-
-# Optional heavy neural models (not installed by default; automatic fallback used)
-# sentence-transformers==3.3.1
-# torch>=2.2.0
+torch>=2.2.0
+sentence-transformers>=3.0.0

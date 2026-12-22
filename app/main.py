@@ -155,12 +155,17 @@ def _evaluate_filter_reasons(candidate: Dict[str, object], req: BriefRequirement
             fail_reasons.append(f"City {cand_city} ≠ {req.city} (relocate not stated)")
 
     exp_ctc = float(candidate["expected_ctc_lpa"])
-    if req.ctc_max_lpa is not None:
-        cap = round(1.15 * float(req.ctc_max_lpa), 2)
+    band_max = (
+        max(float(req.ctc_min_lpa), float(req.ctc_max_lpa))
+        if (req.ctc_max_lpa is not None and req.ctc_min_lpa is not None)
+        else (float(req.ctc_max_lpa) if req.ctc_max_lpa is not None else None)
+    )
+    if band_max is not None:
+        cap = round(1.15 * band_max, 2)
         if exp_ctc > cap:
             fail_reasons.append(f"Expected CTC {exp_ctc:.1f} > soft cap {cap:.1f} LPA (1.15×)")
-        elif exp_ctc > float(req.ctc_max_lpa):
-            soft_reasons.append(f"Expected CTC {exp_ctc:.1f} > band max {req.ctc_max_lpa:.1f} LPA (soft margin)")
+        elif exp_ctc > band_max:
+            soft_reasons.append(f"Expected CTC {exp_ctc:.1f} > band max {band_max:.1f} LPA (soft margin)")
 
     notice = int(candidate["notice_days"])
     if req.notice_days_max is not None:
@@ -192,7 +197,7 @@ def _evaluate_filter_reasons(candidate: Dict[str, object], req: BriefRequirement
         "reasons": fail_reasons if fail_reasons else (soft_reasons if soft_reasons else ["Meets all brief criteria"]),
         "fail_fields": {
             "city": req.city is not None and cand_city.lower() != req.city.strip().lower() and not bool(candidate["willing_to_relocate"]),
-            "ctc": req.ctc_max_lpa is not None and exp_ctc > 1.15 * float(req.ctc_max_lpa),
+            "ctc": band_max is not None and exp_ctc > 1.15 * band_max,
             "notice": req.notice_days_max is not None and notice > int(req.notice_days_max) + 30,
             "experience": req.experience_years_min is not None and total_exp < float(req.experience_years_min) - 1.0,
         },

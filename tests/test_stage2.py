@@ -137,16 +137,18 @@ def test_all_six_flags_fire_and_clean_is_silent():
 def test_determinism_and_stage2_api_flow(tmp_path, monkeypatch):
     db_file = tmp_path / "stage2.db"
     monkeypatch.setenv("BTS_DB_PATH", str(db_file))
-    generate_dataset(db_path=db_file)
+    generate_dataset(db_path=db_file, compute_embeddings=False)
 
     raw_brief = "Need a Sales Manager for our FMCG client in Pune. 5+ years experience. Must have distributor management. Nice to have modern trade. CTC 8-10 LPA, notice max 60 days."
     req = parse_brief_rules(raw_brief)
 
-    r1 = run_shortlist_pipeline(req, raw_brief=raw_brief, db_path=db_file)
-    r2 = run_shortlist_pipeline(req, raw_brief=raw_brief, db_path=db_file)
+    r1 = run_shortlist_pipeline(req, raw_brief=raw_brief, db_path=db_file, force_tfidf_fallback=True, force_rerank_fallback=True)
+    r2 = run_shortlist_pipeline(req, raw_brief=raw_brief, db_path=db_file, force_tfidf_fallback=True, force_rerank_fallback=True)
     assert [c["id"] for c in r1["shortlist"]] == [c["id"] for c in r2["shortlist"]]
     assert r1["funnel"]["pool"] == 600
     assert r1["funnel"]["ranked"] == 12
+    assert r1["models"]["vector_retrieval"] == "bm25+tfidf_cosine"
+    assert r1["models"]["reranker"] == "deterministic_structured_fallback"
 
     client = TestClient(app_main.app)
     s_resp = client.post("/api/search", json={"requirement": req.model_dump(), "raw_brief": raw_brief, "top_k_final": 7})

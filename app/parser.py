@@ -152,10 +152,14 @@ INDUSTRY_PATTERNS: List[Tuple[str, str]] = [
     (r"\bbfsi\b|\bbanking\b|\bfinancial services\b|\bfintech\b|\bnbcf\b|\bnbfc\b", "BFSI"),
     (r"\bhealthcare\b|\bhospital\b", "Healthcare"),
     (r"\bautomotive\b|\bauto\s+components?\b", "Automotive"),
-    (r"(?<!lean\s)\bmanufacturing\b|\bfactory\b|\bplant\b", "Manufacturing"),
+    (r"(?<!lean\s)\bmanufacturing\b", "Manufacturing"),
     (r"\bit\s+services\b|\bsaas\b|\bsoftware\b|\btech(?:nology)?\b", "IT / Software"),
     (r"\btelecom\b", "Telecom"),
     (r"\bconstruction\b|\breal estate\b|\binfra(?:structure)?\b", "Construction / Infra"),
+]
+
+GENERIC_FACILITY_PATTERNS: List[Tuple[str, str]] = [
+    (r"\bfactory\b|\bplant\b", "Manufacturing"),
 ]
 
 KNOWN_TITLES: List[str] = [
@@ -312,7 +316,12 @@ def _extract_industry(text: str) -> Optional[str]:
         if m and (best_pos is None or m.start() < best_pos):
             best_pos = m.start()
             best_industry = canonical
-    return best_industry
+    if best_industry is not None:
+        return best_industry
+    for pattern, canonical in GENERIC_FACILITY_PATTERNS:
+        if re.search(pattern, text, re.IGNORECASE):
+            return canonical
+    return None
 
 
 def _extract_cities(text: str) -> List[str]:

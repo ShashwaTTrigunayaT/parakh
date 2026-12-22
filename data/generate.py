@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from app.embeddings import encode_texts, vec_to_blob
 from app.parser import parse_brief_rules
 from app.store import get_connection, init_db
 
@@ -239,7 +240,53 @@ def _make_candidate_record(
     }
 
 
-def generate_dataset(db_path: str | Path | None = None) -> Dict[str, object]:
+def _embed_and_write_candidates(
+    candidates: List[Dict[str, object]],
+    db_path: str | Path | None,
+    compute_embeddings: bool = True,
+) -> int:
+    """Persist candidates + cv_lines (+ float32 embedding BLOBs) into SQLite.
+
+    Returns the number of rows written with non-NULL embeddings.
+    """
+    blobs: List[bytes | None] = [None] * len(candidates)
+    embedded_count = 0
+    if compute_embeddings and candidates:
+        texts = [str(c["cv_text"]) for c in candidates]
+        mat = encode_texts(texts, batch_size=64)
+        if mat is not None:
+            for i in range(len(candidates)):
+                blobs[i] = vec_to_blob(mat[i])
+            embedded_count = len(candidates)
+
+    target_db = init_db(db_path)
+    with get_connection(target_db) as conn:
+        conn.execute("DELETE FROM cv_lines")
+        conn.execute("DELETE FROM candidates")
+        for idx, c in enumerate(candidates):
+            conn.execute(
+                """
+                INSERT INTO candidates (
+                    id, synthetic_name, city, willing_to_relocate,
+                    current_ctc_lpa, expected_ctc_lpa, notice_days,
+                    total_exp_years, current_title, skills_json, cv_text, embedding
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    c["id"], c["synthetic_name"], c["city"], c["willing_to_relocate"],
+                    c["current_ctc_lpa"], c["expected_ctc_lpa"], c["notice_days"],
+                    c["total_exp_years"], c["current_title"], json.dumps(c["skills"]), c["cv_text"], blobs[idx],
+                ),
+            )
+            conn.executemany(
+                "INSERT INTO cv_lines (candidate_id, line_no, section, text) VALUES (?, ?, ?, ?)",
+                [(c["id"], ln["line_no"], ln["section"], ln["text"]) for ln in c["cv_lines"]],
+            )
+        conn.commit()
+    return embedded_count
+
+
+def generate_dataset(db_path: str | Path | None = None, compute_embeddings: bool = True) -> Dict[str, object]:
     """Generate 600 synthetic CVs, write SQLite DB + data/ground_truth.json."""
     briefs = json.loads((ROOT / "data" / "briefs.json").read_text(encoding="utf-8"))
     # Separate seeds: 2026 for planted test candidates, 42 for background pool noise.
@@ -450,37 +497,244 @@ def generate_dataset(db_path: str | Path | None = None) -> Dict[str, object]:
         )
         candidates.append(rec)
 
-    # 3. Write SQLite database cleanly
-    target_db = init_db(db_path)
-    with get_connection(target_db) as conn:
-        conn.execute("DELETE FROM cv_lines")
-        conn.execute("DELETE FROM candidates")
-        for c in candidates:
-            conn.execute(
-                """
-                INSERT INTO candidates (
-                    id, synthetic_name, city, willing_to_relocate,
-                    current_ctc_lpa, expected_ctc_lpa, notice_days,
-                    total_exp_years, current_title, skills_json, cv_text, embedding
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
-                """,
-                (
-                    c["id"], c["synthetic_name"], c["city"], c["willing_to_relocate"],
-                    c["current_ctc_lpa"], c["expected_ctc_lpa"], c["notice_days"],
-                    c["total_exp_years"], c["current_title"], json.dumps(c["skills"]), c["cv_text"],
-                ),
-            )
-            conn.executemany(
-                "INSERT INTO cv_lines (candidate_id, line_no, section, text) VALUES (?, ?, ?, ?)",
-                [(c["id"], ln["line_no"], ln["section"], ln["text"]) for ln in c["cv_lines"]],
-            )
-        conn.commit()
+    # 3. Embed + write SQLite database cleanly
+    embedded_count = _embed_and_write_candidates(candidates, db_path=db_path, compute_embeddings=compute_embeddings)
 
     gt_path = ROOT / "data" / "ground_truth.json"
     gt_payload = {
         "seed_background": 42,
         "seed_planted": 2026,
         "total_candidates": len(candidates),
+        "embedded_count": embedded_count,
+        "briefs": ground_truth,
+    }
+    gt_path.write_text(json.dumps(gt_payload, indent=2), encoding="utf-8")
+    return gt_payload
+
+
+# ---------------------------------------------------------------------------
+# Held-out v2 dataset (separate seed 9901, paraphrased wording — NOT tuned!)
+# ---------------------------------------------------------------------------
+
+HOLDOUT_V2_PROFILES: Dict[str, Dict[str, object]] = {
+    "V01": {
+        "role_family": "sales",
+        "title": "Regional Channel Lead",
+        "industry": "Consumer Packaged Goods",
+        "city": "Surat",
+        "exp_range": (6.2, 8.5),
+        "ctc_range": (10.5, 13.8),
+        "notice_max": 45,
+        "good_summary": "Regional Channel Lead driving secondary volumes via stockist networks across Gujarat.",
+        "good_skills": "stockist network, channel partner onboarding, organized retail chains, territory growth",
+        "good_exp": "Managed 55 regional stockists and dealer schemes; grew big-box supermarket accounts across South Gujarat.",
+        "distractor_exp": "Handled telesales renewals and inbound customer queries from office desk.",
+    },
+    "V02": {
+        "role_family": "accounts",
+        "title": "Finance Manager",
+        "industry": "Digital Payments / FinTech",
+        "city": "Kochi",
+        "exp_range": (7.2, 10.5),
+        "ctc_range": (13.5, 17.5),
+        "notice_max": 60,
+        "good_summary": "Finance Manager experienced in monthly book closure and board-level financial decks.",
+        "good_skills": "financial close, statutory audit, MIS reporting, regulatory filings, treasury",
+        "good_exp": "Closed monthly and annual books for a payments platform; led external statutory audits and executive MIS reporting.",
+        "distractor_exp": "Processed vendor invoices and petty cash reimbursements for branch office.",
+    },
+    "V03": {
+        "role_family": "it_support",
+        "title": "Service Desk Analyst",
+        "industry": "Cloud SaaS",
+        "city": "Chandigarh",
+        "exp_range": (2.2, 4.0),
+        "ctc_range": (6.0, 7.2),
+        "notice_max": 0,
+        "good_summary": "Service Desk Analyst specializing in employee endpoint triage and identity administration.",
+        "good_skills": "Active Directory, ServiceNow, Jira, endpoint troubleshooting, SSO",
+        "good_exp": "Administered user identities in Active Directory and cleared 95% of L1/L2 Jira and ServiceNow tickets within SLA.",
+        "distractor_exp": "Built marketing landing pages using HTML and graphic design tools.",
+    },
+    "V04": {
+        "role_family": "quality",
+        "title": "Quality Control Engineer",
+        "industry": "Medical Devices",
+        "city": "Lucknow",
+        "exp_range": (4.2, 6.8),
+        "ctc_range": (7.2, 9.4),
+        "notice_max": 30,
+        "good_summary": "Quality Control Engineer ensuring sterile device compliance and deviation closure.",
+        "good_skills": "root cause analysis, CAPA, ISO 9001, internal audits, defect containment",
+        "good_exp": "Owned non-conformance investigations, CAPA closure timelines, root cause analysis, and ISO 9001 plant audits.",
+        "distractor_exp": "Scheduled dispatch trucks and prepared daily attendance rosters.",
+    },
+    "V05": {
+        "role_family": "supply_chain",
+        "title": "Logistics Coordinator",
+        "industry": "Third-Party Logistics (3PL)",
+        "city": "Thane",
+        "exp_range": (3.2, 5.5),
+        "ctc_range": (6.8, 8.9),
+        "notice_max": 30,
+        "good_summary": "Logistics Coordinator coordinating multi-modal shipments and warehouse dispatch slots.",
+        "good_skills": "freight forwarding, WMS, demand planning, lane scheduling, customs docs",
+        "good_exp": "Coordinated port freight forwarding, inbound/outbound WMS dock operations, and weekly demand planning forecasts.",
+        "distractor_exp": "Maintained office stationery orders and front-desk visitor logs.",
+    },
+}
+
+
+def generate_holdout_v2_dataset(
+    db_path: str | Path | None = None,
+    compute_embeddings: bool = True,
+) -> Dict[str, object]:
+    """Generate a separate held-out evaluation pool (seed 9901, paraphrased wording)."""
+    rng = random.Random(9901)
+    target_db = Path(db_path) if db_path is not None else (ROOT / "data" / "holdout_v2.db")
+    briefs = json.loads((ROOT / "data" / "briefs_holdout_v2.json").read_text(encoding="utf-8"))
+
+    candidates: List[Dict[str, object]] = []
+    ground_truth: Dict[str, Dict[str, object]] = {}
+    counter = 0
+
+    def next_id() -> str:
+        nonlocal counter
+        counter += 1
+        return f"HV2-{counter:04d}"
+
+    for brief in briefs:
+        bid = brief["id"]
+        prof = HOLDOUT_V2_PROFILES[bid]
+        good_ids: List[str] = []
+        near_miss_ids: List[str] = []
+        planted_flags: Dict[str, List[str]] = {}
+        lo_e, hi_e = prof["exp_range"]  # type: ignore[misc]
+        lo_c, hi_c = prof["ctc_range"]  # type: ignore[misc]
+        nmax = int(prof["notice_max"])  # type: ignore[arg-type]
+        city = str(prof["city"])
+        title = str(prof["title"])
+
+        # 6 known-good candidates per brief with paraphrased phrasing
+        for _ in range(6):
+            cid = next_id()
+            exp = round(rng.uniform(lo_e, hi_e), 1)
+            ctc = round(rng.uniform(lo_c, hi_c), 1)
+            cur = round(max(2.0, ctc * rng.uniform(0.76, 0.89)), 1)
+            notice = rng.choice([0, min(15, nmax), nmax]) if nmax > 0 else 0
+            cv_lines = [
+                {"line_no": 1, "section": "summary", "text": str(prof["good_summary"])},
+                {"line_no": 2, "section": "skills", "text": f"Capabilities: {prof['good_skills']}."},
+                {"line_no": 3, "section": "experience", "text": f"{title} at {rng.choice(COMPANIES)} (Feb 2022 - Present): {prof['good_exp']}"},
+                {"line_no": 4, "section": "experience", "text": f"Associate at {rng.choice(COMPANIES)} (Jan 2019 - Jan 2022): Delivered quarterly KPIs and stakeholder updates."},
+                {"line_no": 5, "section": "education", "text": f"Bachelor's Degree, Demo Institute ({rng.randint(2012, 2020)})."},
+            ]
+            candidates.append({
+                "id": cid,
+                "synthetic_name": _make_name(rng),
+                "city": city,
+                "willing_to_relocate": 0,
+                "current_ctc_lpa": cur,
+                "expected_ctc_lpa": ctc,
+                "notice_days": notice,
+                "total_exp_years": exp,
+                "current_title": title,
+                "skills": [s.strip() for s in str(prof["good_skills"]).split(",")],
+                "cv_lines": cv_lines,
+                "cv_text": "\n".join(ln["text"] for ln in cv_lines),
+            })
+            good_ids.append(cid)
+
+        # 6 distractor / near-miss candidates per brief (3 wrong focus, 1 notice+20, 1 ctc+8%, 1 reloc)
+        for _ in range(3):
+            cid = next_id()
+            exp = round(rng.uniform(lo_e, hi_e), 1)
+            ctc = round(rng.uniform(lo_c, hi_c), 1)
+            cv_lines = [
+                {"line_no": 1, "section": "summary", "text": f"{title} with general coordination background in {city}."},
+                {"line_no": 2, "section": "skills", "text": "Capabilities: email coordination, spreadsheets, status calls."},
+                {"line_no": 3, "section": "experience", "text": f"Coordinator at {rng.choice(COMPANIES)} (Jan 2021 - Present): {prof['distractor_exp']}"},
+                {"line_no": 4, "section": "education", "text": f"Bachelor's Degree, Demo Institute ({rng.randint(2012, 2020)})."},
+            ]
+            candidates.append({
+                "id": cid,
+                "synthetic_name": _make_name(rng),
+                "city": city,
+                "willing_to_relocate": 0,
+                "current_ctc_lpa": round(ctc * 0.85, 1),
+                "expected_ctc_lpa": ctc,
+                "notice_days": nmax,
+                "total_exp_years": exp,
+                "current_title": title,
+                "skills": ["coordination", "spreadsheets"],
+                "cv_lines": cv_lines,
+                "cv_text": "\n".join(ln["text"] for ln in cv_lines),
+            })
+            near_miss_ids.append(cid)
+
+        # 1 notice mismatch (+20d), 1 ctc (+8%), 1 relocation
+        for kind in ("notice", "ctc", "reloc"):
+            cid = next_id()
+            exp = round(rng.uniform(lo_e, hi_e), 1)
+            ctc = round(hi_c * 1.08, 1) if kind == "ctc" else round(rng.uniform(lo_c, hi_c), 1)
+            notice = nmax + 20 if kind == "notice" else nmax
+            cand_city = rng.choice([c for c in CITIES if c.lower() != city.lower()]) if kind == "reloc" else city
+            cv_lines = [
+                {"line_no": 1, "section": "summary", "text": str(prof["good_summary"])},
+                {"line_no": 2, "section": "skills", "text": f"Capabilities: {prof['good_skills']}."},
+                {"line_no": 3, "section": "experience", "text": f"{title} at {rng.choice(COMPANIES)} (Feb 2022 - Present): {prof['good_exp']}"},
+                {"line_no": 4, "section": "education", "text": f"Bachelor's Degree, Demo Institute ({rng.randint(2012, 2020)})."},
+            ]
+            candidates.append({
+                "id": cid,
+                "synthetic_name": _make_name(rng),
+                "city": cand_city,
+                "willing_to_relocate": 1 if kind == "reloc" else 0,
+                "current_ctc_lpa": round(ctc * 0.85, 1),
+                "expected_ctc_lpa": ctc,
+                "notice_days": notice,
+                "total_exp_years": exp,
+                "current_title": title,
+                "skills": [s.strip() for s in str(prof["good_skills"]).split(",")],
+                "cv_lines": cv_lines,
+                "cv_text": "\n".join(ln["text"] for ln in cv_lines),
+            })
+            near_miss_ids.append(cid)
+            flag_map = {"notice": "Notice mismatch", "ctc": "CTC out of band", "reloc": "Location"}
+            planted_flags[cid] = [flag_map[kind]]
+
+        ground_truth[bid] = {
+            "good_ids": good_ids,
+            "near_miss_ids": near_miss_ids,
+            "planted_flags": planted_flags,
+        }
+
+    # Add 140 background noise CVs (total = 200 CVs in separate holdout_v2 pool)
+    families = list(ROLE_TEMPLATES.keys())
+    while len(candidates) < 200:
+        cid = next_id()
+        fam = rng.choice(families)
+        tpl = ROLE_TEMPLATES[fam]
+        chosen_skills = rng.sample(tpl["skills"], k=min(len(tpl["skills"]), rng.randint(2, 3)))
+        rec = _make_candidate_record(
+            cid, rng, fam, rng.choice(tpl["titles"]),
+            rng.choice(["FMCG", "Pharma", "Manufacturing", "Logistics", "IT / Software", "Retail", "BFSI", "Healthcare"]),
+            rng.choice(CITIES),
+            willing_to_relocate=(rng.random() < 0.25),
+            current_ctc=round(rng.uniform(4.0, 16.0), 1),
+            expected_ctc=round(rng.uniform(5.0, 20.0), 1),
+            notice_days=rng.choice([0, 15, 30, 45, 60, 90]),
+            total_exp=round(rng.uniform(1.5, 10.5), 1),
+            skills=chosen_skills, exp_skills=chosen_skills,
+        )
+        candidates.append(rec)
+
+    embedded_count = _embed_and_write_candidates(candidates, db_path=target_db, compute_embeddings=compute_embeddings)
+    gt_path = ROOT / "data" / "ground_truth_holdout_v2.json"
+    gt_payload = {
+        "seed": 9901,
+        "total_candidates": len(candidates),
+        "embedded_count": embedded_count,
         "briefs": ground_truth,
     }
     gt_path.write_text(json.dumps(gt_payload, indent=2), encoding="utf-8")
@@ -488,5 +742,7 @@ def generate_dataset(db_path: str | Path | None = None) -> Dict[str, object]:
 
 
 if __name__ == "__main__":
-    summary = generate_dataset()
-    print(f"Generated {summary['total_candidates']} synthetic CVs for {len(summary['briefs'])} briefs.")
+    s1 = generate_dataset()
+    print(f"Generated {s1['total_candidates']} CVs ({s1['embedded_count']} embedded) -> data/prototype.db")
+    s2 = generate_holdout_v2_dataset()
+    print(f"Generated {s2['total_candidates']} holdout-v2 CVs ({s2['embedded_count']} embedded) -> data/holdout_v2.db")

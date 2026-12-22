@@ -694,9 +694,9 @@
           </select>
           <button id="pool-apply-btn" type="button" class="col-span-1 px-gutter-xs py-gutter-xs rounded-sm bg-light-primary text-light-on-primary font-body text-label-sm">Go</button>
         </div>
-        <div class="overflow-x-auto max-h-[60vh] overflow-y-auto border border-light-outline-variant rounded-sm">
+        <div class="overflow-x-auto max-h-[60vh] overflow-y-auto border border-light-outline-variant rounded-sm scroll-pt-9">
           <table class="w-full text-left border-collapse">
-            <thead class="sticky top-0 bg-light-surface-container border-b border-light-outline-variant">
+            <thead class="sticky top-0 z-10 bg-light-surface-container border-b border-light-outline-variant shadow-sm">
               <tr>
                 <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Candidate</th>
                 <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Title</th>
@@ -787,9 +787,9 @@
             <span>Exp: <strong>${r.experience}</strong></span>
           </div>
         </div>
-        <div class="overflow-x-auto max-h-[58vh] overflow-y-auto border border-light-outline-variant rounded-sm">
+        <div class="overflow-x-auto max-h-[58vh] overflow-y-auto border border-light-outline-variant rounded-sm scroll-pt-9">
           <table class="w-full text-left border-collapse">
-            <thead class="sticky top-0 bg-light-surface-container border-b border-light-outline-variant">
+            <thead class="sticky top-0 z-10 bg-light-surface-container border-b border-light-outline-variant shadow-sm">
               <tr>
                 <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Candidate</th>
                 <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Decision &amp; Reason</th>
@@ -883,7 +883,7 @@
       candidates = data.shortlist;
       setActiveTab("ranked");
       renderShortlist();
-      document.getElementById("brief-status-badge").textContent = `${data.latency_seconds}s`;
+      document.getElementById("brief-status-badge").textContent = `Last search: ${Number(data.latency_seconds).toFixed(1)}s`;
     }
 
     document.getElementById("parse-only-btn").addEventListener("click", runParseOnly);

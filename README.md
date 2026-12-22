@@ -33,14 +33,14 @@
 6. **6 Verify-on-Call Flags:** rules fire correctly on **105 / 108 (97.2%)** planted cases (`105 / 105` raised matched a planted flag after fixing inverted-CTC handling on `B06`/`B14`).
 7. **Dev Set (15 briefs):** pure CE (`exp+skills`) scored `NDCG@7 0.570 / P@5 0.587 / 90/135` (full-CV pure CE: `0.696 / 0.693 / 96/135`, trailing `Baseline A` `0.742 / 0.760 / 92/135` and `Baseline B` `0.742 / 0.840 / 96/135`). With *in-sample* fusion: **`0.908 / 0.893 / 131/135`**.
 8. **Holdout v2 (5 unseen paraphrased briefs, *out-of-sample*):** pure CE was **ahead on a small test** (`NDCG@7 0.595 / P@5 0.640` vs `A 0.456 / 0.400`, `B 0.381 / 0.280`); fused hit **`0.975 / 0.960`**. All systems tied `Recall@12 = 1.000` (`30/30`).
-9. **Holdout v3 (5 unseen briefs, *flags uncorrelated with relevance*):** **pure CE** scored **`NDCG@7 1.000 / P@5 1.000`** vs `Baseline B` **`0.919 / 0.920`**, confirming semantic domain separation beyond flag rules.
+9. **Holdout v3 (5 unseen briefs, *flags uncorrelated with relevance*):** **pure CE** scored **`NDCG@7 1.000 / P@5 1.000`** (`Baseline A` also scored `1.000`; `Baseline B` `0.919 / 0.920`), confirming it separates domains without relying on flags (not a claim of beating keyword search).
 10. **Not built:** Stage 3 learning, client messaging, external ATS integration, real candidate data, login/multi-user.
 
 ---
 
 ## 📸 Screenshots
 
-*Captured at the exact **60-day notice limit** with the `SYNTHETIC DATA ONLY` badge visible.*
+*Captured at a matching **15-day notice limit** (in both brief text and criteria) with the `SYNTHETIC DATA ONLY` badge visible.*
 
 <table>
   <tr>
@@ -48,8 +48,8 @@
     <th width="50%">Filtered View — PASS &amp; SOFT MARGIN Rules</th>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/ranked_view.png" alt="Parakh Ranked view — 60-day notice limit, verbatim CV quotes" /></td>
-    <td><img src="docs/screenshots/filtered_view.png" alt="Parakh Filtered view — 60-day notice limit, PASS and SOFT MARGIN badges" /></td>
+    <td><img src="docs/screenshots/ranked_view.png" alt="Parakh Ranked view — 15-day notice limit, verbatim CV quotes and Verify on call flag" /></td>
+    <td><img src="docs/screenshots/filtered_view.png" alt="Parakh Filtered view — 15-day notice limit, PASS and SOFT MARGIN badges" /></td>
   </tr>
   <tr>
     <td><sub>Highlighted verbatim quotes, checkable <i>Verify on call</i> flags, call status/notes, Full CV drawer, reorder &amp; CSV export.</sub></td>
@@ -161,7 +161,7 @@ Full report (including 6-decimal TF-IDF ablation and per-brief `A` vs `B` scores
 
 ### Stage 2 — Held-Out v3 *(5 unseen briefs, 200 CVs, seed `7703` — flags uncorrelated with relevance)*
 
-> Per brief: **6 GOOD** candidates (3 clean + **3 with soft-margin flags**) vs **6 WRONG-DOMAIN near-misses (ALL 6 clean, 0 flags)**.
+> Per brief: **6 GOOD** candidates (3 clean + **3 with soft-margin flags**) vs **6 WRONG-DOMAIN near-misses (ALL 6 clean, 0 flags)**. Shows the reranker separates domains **without relying on flags**; does **not** prove a win over keyword search (`Baseline A` also scores `1.000` because wrong-domain CVs share few keywords, and `Recall@12` is trivially `1.000` with 12 planted candidates per brief).
 
 | System | NDCG@7 | Recall@12 | Precision@5 | Good in Top 12 |
 |---|---:|---:|---:|---:|
@@ -224,12 +224,13 @@ Full report (including 6-decimal TF-IDF ablation and per-brief `A` vs `B` scores
 
 ---
 
-## ⚠️ Known Limits
+## ⚠️ Known Limits & Next Tests
 
 - **Redaction (`app/redact.py`):** Redacts **emails, phones, honorific names, labelled names (`Contact:`, `Hiring Manager:`), and explicitly supplied known names**. Does **not** automatically redact unlabelled names (e.g., `"ask Priya"`) or client company names.
 - **Test data:** Metrics validate pipeline mechanics on generated sets, not real placement outcomes.
 - **Single-user local app:** No authentication, roles, or multi-user permissions.
 - **CPU latency:** Cross-encoder rerank runs ~1.1–3.0 s/brief on CPU (`experience` + `skills`) after startup warm-up.
+- **Next tests:** Build an evaluation set with **keyword-sharing negated/wrong-context near-misses** (e.g., *"no experience in distributor management"*) and larger pools (>12 passing candidates per brief) — the real place a cross-encoder should beat BM25.
 
 ---
 
@@ -241,8 +242,8 @@ brief-to-shortlist/
 ├── requirements.txt              # Python dependencies (incl. torch & sentence-transformers)
 ├── models.md                     # Model IDs & fallbacks
 ├── docs/screenshots/
-│   ├── ranked_view.png           # 60-day notice limit — Ranked view
-│   └── filtered_view.png         # 60-day notice limit — Filtered view
+│   ├── ranked_view.png           # 15-day notice limit — Ranked view with flag
+│   └── filtered_view.png         # 15-day notice limit — Filtered view (PASS & SOFT MARGIN)
 ├── app/
 │   ├── main.py                   # FastAPI app (UI + 17 routes + startup warm-up)
 │   ├── parser.py                 # Stage 1 brief parser (LLM + regex fallback + templates)

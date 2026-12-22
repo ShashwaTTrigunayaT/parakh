@@ -10,7 +10,7 @@ from .evidence import select_evidence_lines
 from .flags import compute_flags
 from .parser import BriefRequirement
 from .rerank import rerank_candidates
-from .retrieval import load_pool, retrieve_hybrid
+from .retrieval import build_structured_query, load_pool, rank_bm25, rank_dense_or_tfidf, reciprocal_rank_fusion, retrieve_hybrid
 
 
 def run_shortlist_pipeline(
@@ -21,6 +21,7 @@ def run_shortlist_pipeline(
     top_k_final: int = 12,
     candidates_cache: Optional[List[Dict[str, object]]] = None,
     lines_cache: Optional[Dict[str, List[Dict[str, object]]]] = None,
+    override_ids: Optional[List[str]] = None,
 ) -> Dict[str, object]:
     """Run filters -> BM25+vector RRF -> rerank -> verbatim evidence -> flags."""
     t0 = time.perf_counter()
@@ -34,12 +35,22 @@ def run_shortlist_pipeline(
     candidates_by_id = {str(c["id"]): c for c in candidates}
     pool_size = len(candidates)
 
-    fused_top, excluded_count, vec_mode = retrieve_hybrid(
-        candidates,
-        req,
-        raw_brief=raw_brief,
-        top_n=top_k_retrieve,
-    )
+    override_set = set(override_ids or [])
+    if override_set:
+        from .retrieval import passes_filters
+        passed = [c for c in candidates if passes_filters(c, req) or str(c["id"]) in override_set]
+        excluded_count = pool_size - len(passed)
+        query = build_structured_query(req, raw_brief)
+        bm25_ranked = rank_bm25(passed, query)
+        vec_ranked, vec_mode = rank_dense_or_tfidf(passed, query)
+        fused_top = reciprocal_rank_fusion([bm25_ranked, vec_ranked], k=60, top_n=top_k_retrieve)
+    else:
+        fused_top, excluded_count, vec_mode = retrieve_hybrid(
+            candidates,
+            req,
+            raw_brief=raw_brief,
+            top_n=top_k_retrieve,
+        )
     filtered_in = pool_size - excluded_count
 
     reranked, reranker_mode = rerank_candidates(
@@ -75,6 +86,7 @@ def run_shortlist_pipeline(
             "notice_days": cand["notice_days"],
             "total_exp_years": cand["total_exp_years"],
             "score": round(float(score), 4),
+            "override_included": cid in override_set,
             "evidence": evidence,
             "flags": flags,
         })

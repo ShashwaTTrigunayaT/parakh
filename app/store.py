@@ -40,6 +40,24 @@ CREATE TABLE IF NOT EXISTS audit (
     action TEXT NOT NULL,
     payload_json TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS recruiter_notes (
+    brief_key TEXT NOT NULL,
+    candidate_id TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'To Call',
+    call_note TEXT NOT NULL DEFAULT '',
+    checked_flags_json TEXT NOT NULL DEFAULT '[]',
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (brief_key, candidate_id)
+);
+
+CREATE TABLE IF NOT EXISTS overrides (
+    brief_key TEXT NOT NULL,
+    candidate_id TEXT NOT NULL,
+    reason TEXT NOT NULL DEFAULT 'Recruiter manual override',
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (brief_key, candidate_id)
+);
 """
 
 

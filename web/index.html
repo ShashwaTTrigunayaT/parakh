@@ -27,167 +27,190 @@
         <div class="w-8 h-8 rounded-sm bg-light-primary text-light-on-primary flex items-center justify-center">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
         </div>
-        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+        <h1 class="font-headline text-headline-md text-light-on-surface">
           Brief-to-Shortlist Copilot
         </h1>
-        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-secondary">
+        <span role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-secondary">
           <span class="material-symbols-outlined text-[14px]" aria-hidden="true">science</span>
-          <span data-design-text-token="label-sm" class="font-body text-label-sm">SYNTHETIC DATA ONLY</span>
+          <span class="font-body text-label-sm">SYNTHETIC DATA ONLY</span>
         </span>
       </div>
 
       <div class="flex items-center gap-gutter-md">
-        <span id="parser-mode-label" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Focused Master-Detail Layout</span>
+        <span id="parser-mode-label" class="font-body text-body-sm text-light-on-surface-variant">Focused Master-Detail Layout</span>
+        <button
+          id="open-import-btn"
+          type="button"
+          class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors"
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+          <span class="font-body text-label-md">Import CVs</span>
+        </button>
         <button
           id="open-log-btn"
-          data-component-id="button-secondary"
-          data-component-type="button"
-          data-component-variant="secondary"
           type="button"
-          class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change"
+          class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">history</span>
-          <span data-design-text-token="label-md" class="font-body text-label-md">View Log</span>
+          <span class="font-body text-label-md">View Log</span>
         </button>
       </div>
     </header>
 
-    <!-- Funnel Strip -->
+    <!-- Funnel Strip (Clickable tabs: Pool -> Filtered -> Ranked) -->
     <section aria-label="Search Funnel" class="bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-lg">
       <div class="flex items-center gap-gutter-md">
-        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Search Funnel</span>
+        <span class="font-body text-label-md text-light-on-surface-variant">Search Funnel</span>
         <div class="flex items-center gap-gutter-sm">
           <button id="tab-pool-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant hover:border-light-primary transition-colors cursor-pointer">
-            <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Pool</span>
-            <span id="funnel-pool" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">(600)</span>
+            <span class="font-body text-label-sm text-light-on-surface-variant">Pool</span>
+            <span id="funnel-pool" class="font-mono text-mono-md text-light-on-surface tabular-nums">(600)</span>
           </button>
           <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
           <button id="tab-filtered-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant hover:border-light-primary transition-colors cursor-pointer">
-            <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Filtered</span>
-            <span id="funnel-filtered" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">(—)</span>
+            <span class="font-body text-label-sm text-light-on-surface-variant">Filtered</span>
+            <span id="funnel-filtered" class="font-mono text-mono-md text-light-on-surface tabular-nums">(—)</span>
           </button>
           <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
           <button id="tab-ranked-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-secondary-container border border-light-secondary hover:opacity-90 transition-opacity cursor-pointer">
-            <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-secondary-container">Ranked</span>
-            <span id="funnel-ranked" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-secondary-container tabular-nums">(—)</span>
+            <span class="font-body text-label-sm text-light-on-secondary-container">Ranked</span>
+            <span id="funnel-ranked" class="font-mono text-mono-md text-light-on-secondary-container tabular-nums">(—)</span>
           </button>
         </div>
       </div>
       <div class="flex items-center gap-gutter-sm">
-        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Wide evidence view ·</span>
-        <span id="visible-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">0</span>
-        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">ranked candidates</span>
+        <span class="font-body text-body-sm text-light-on-surface-variant">Showing ·</span>
+        <span id="visible-count" class="font-mono text-mono-sm text-light-on-surface tabular-nums">0</span>
+        <span id="visible-label" class="font-body text-body-sm text-light-on-surface-variant">candidates</span>
       </div>
     </section>
 
     <!-- Main 3-Panel Workspace (Focused Master-Detail: 3 / 6 / 3) -->
     <main class="flex-1 px-page-margin py-gutter-lg grid grid-cols-12 gap-gutter-lg items-start">
 
-      <!-- Panel 1: Compact Brief Rail (3 cols) -->
+      <!-- Panel 1: Brief Rail (3 cols) -->
       <section aria-labelledby="panel-brief-title" class="col-span-3 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
         <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
           <div class="flex items-center gap-gutter-xs">
             <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">description</span>
-            <h2 id="panel-brief-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">1. Brief</h2>
+            <h2 id="panel-brief-title" class="font-headline text-headline-sm text-light-on-surface">1. Brief</h2>
           </div>
-          <span id="brief-status-badge" data-design-text-token="label-sm" class="font-body text-label-sm text-light-secondary">Ready</span>
+          <span id="brief-status-badge" class="font-body text-label-sm text-light-secondary">Ready</span>
         </header>
+
+        <!-- Sample Brief Loader -->
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-body text-label-sm text-light-on-surface-variant">Load Sample Brief</span>
+          <select id="sample-brief-select" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-sm focus:border-light-primary">
+            <option value="">Custom / Sales Manager Demo</option>
+          </select>
+        </label>
 
         <!-- Paste Brief -->
         <div class="flex flex-col gap-gutter-sm">
           <label class="flex flex-col gap-gutter-xs">
-            <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Paste Client Brief</span>
+            <span class="font-body text-label-sm text-light-on-surface-variant">Paste Client Brief</span>
             <textarea
               id="brief-textarea"
               rows="4"
               class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary"
             >Need a Sales Manager for our FMCG client in Pune. 5+ years experience. Must have distributor management. Nice to have modern trade. CTC 8-10 LPA, notice max 60 days.</textarea>
           </label>
-          <button
-            id="parse-brief-btn"
-            data-component-id="button-with-icon"
-            data-component-type="button"
-            data-component-variant="with-icon"
-            type="button"
-            class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change"
-          >
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
-            <span data-design-text-token="label-md" class="font-body text-label-md">Parse Brief / Search</span>
-          </button>
+          <div class="grid grid-cols-2 gap-gutter-xs">
+            <button
+              id="parse-only-btn"
+              type="button"
+              class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors"
+            >
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">auto_fix_high</span>
+              <span class="font-body text-label-sm">Parse Brief</span>
+            </button>
+            <button
+              id="apply-search-btn"
+              type="button"
+              class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors"
+            >
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">search</span>
+              <span class="font-body text-label-sm">Apply &amp; Rank</span>
+            </button>
+          </div>
           <label class="flex items-center gap-gutter-xs text-light-on-surface-variant cursor-pointer">
             <input id="use-llm-toggle" type="checkbox" class="rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary">
-            <span data-design-text-token="body-sm" class="font-body text-body-sm">Use Gemini parser (redacts brief first)</span>
+            <span class="font-body text-body-sm">Use Gemini parser (redacts brief first)</span>
           </label>
         </div>
 
-        <!-- Compact Stacked Structured Fields -->
+        <!-- Editable Structured Fields -->
         <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
-          <h3 data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Parsed Criteria</h3>
+          <h3 class="font-body text-label-md text-light-on-surface">Criteria (Editable)</h3>
           <div class="flex flex-col gap-gutter-xs">
             <label class="flex flex-col gap-gutter-xs">
-              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Title &amp; Industry</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant">Title &amp; Industry</span>
               <div class="grid grid-cols-2 gap-gutter-xs">
                 <input id="req-title" type="text" value="Sales Manager" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-sm focus:border-light-primary">
                 <input id="req-industry" type="text" value="FMCG" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-sm focus:border-light-primary">
               </div>
             </label>
             <label class="flex flex-col gap-gutter-xs">
-              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">City &amp; Min Exp (yrs)</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant">City &amp; Min Exp (yrs)</span>
               <div class="grid grid-cols-2 gap-gutter-xs">
-                <input id="req-city" type="text" value="Pune" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-sm focus:border-light-primary">
+                <input id="req-city" type="text" value="Pune" placeholder="Any city" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-sm focus:border-light-primary">
                 <input id="req-exp" type="number" step="0.5" value="5" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums focus:border-light-primary">
               </div>
             </label>
             <label class="flex flex-col gap-gutter-xs">
-              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">CTC (LPA) &amp; Notice (d)</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant">CTC (LPA) &amp; Notice (d)</span>
               <div class="grid grid-cols-3 gap-gutter-xs">
                 <input id="req-ctc-min" type="number" step="0.5" value="8" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums focus:border-light-primary">
                 <input id="req-ctc-max" type="number" step="0.5" value="10" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums focus:border-light-primary">
                 <input id="req-notice" type="number" value="60" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums focus:border-light-primary">
               </div>
             </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-sm text-light-on-surface-variant">Must-have (comma-separated)</span>
+              <input id="req-must-input" type="text" value="distributor management" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-sm focus:border-light-primary">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-sm text-light-on-surface-variant">Nice-to-have (comma-separated)</span>
+              <input id="req-nice-input" type="text" value="modern trade" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-sm focus:border-light-primary">
+            </label>
           </div>
-
-          <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
-            <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Must-have</span>
-            <div id="must-have-tags" class="flex flex-wrap gap-gutter-xs">
-              <span class="inline-flex self-start px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm">distributor management</span>
-            </div>
-          </div>
-          <div class="flex flex-col gap-gutter-xs">
-            <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Nice-to-have</span>
-            <div id="nice-to-have-tags" class="flex flex-wrap gap-gutter-xs">
-              <span class="inline-flex self-start px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface border border-light-outline-variant font-body text-label-sm">modern trade</span>
-            </div>
-          </div>
+          <div id="must-have-tags" class="flex flex-wrap gap-gutter-xs"></div>
+          <div id="nice-to-have-tags" class="flex flex-wrap gap-gutter-xs"></div>
         </div>
 
         <!-- Client Questions -->
         <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
-          <h3 data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Client Questions</h3>
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <h3 class="font-body text-label-md text-light-on-surface">Client Questions</h3>
+            <button id="copy-questions-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-surface-container font-body text-label-sm text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">content_copy</span>
+              <span id="copy-questions-label">Copy</span>
+            </button>
+          </div>
           <ul id="client-questions-list" class="flex flex-col gap-gutter-xs">
             <li class="p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-pretty">What is the team size this role manages?</p>
+              <p class="font-body text-body-sm text-light-on-surface text-pretty">What is the team size this role manages?</p>
             </li>
             <li class="p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant">
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-pretty">What are the expected sales targets or quota for this role?</p>
+              <p class="font-body text-body-sm text-light-on-surface text-pretty">What are the expected sales targets or quota for this role?</p>
             </li>
           </ul>
         </div>
       </section>
 
-      <!-- Panel 2: Wide Shortlist for Reading CV Quotes (6 cols) -->
+      <!-- Panel 2: Wide Center View (Pool / Filtered / Ranked Shortlist) (6 cols) -->
       <section aria-labelledby="panel-shortlist-title" class="col-span-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
         <header class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
           <div class="flex items-center gap-gutter-sm">
             <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">groups</span>
-            <h2 id="panel-shortlist-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">2. Shortlist — Verbatim CV Evidence</h2>
+            <h2 id="panel-shortlist-title" class="font-headline text-headline-md text-light-on-surface">2. Shortlist — Verbatim CV Evidence</h2>
           </div>
-          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Airy reading view · Highlighted skill matches</span>
+          <span id="panel-shortlist-subtitle" class="font-body text-body-sm text-light-on-surface-variant">Click Pool or Filtered above to inspect every decision</span>
         </header>
 
         <div id="shortlist-container" class="flex flex-col gap-gutter-lg">
-          <p class="font-body text-body-md text-light-on-surface-variant py-gutter-xl text-center">Pool ready (<strong class="text-light-on-surface">600 synthetic CVs</strong>). Click <strong>Parse Brief / Search</strong> to parse the brief, apply filters, and rank candidates with verbatim CV evidence.</p>
+          <p class="font-body text-body-md text-light-on-surface-variant py-gutter-xl text-center">Pool ready (<strong class="text-light-on-surface">600 synthetic CVs</strong>). Click <strong>Parse Brief</strong> to review fields &amp; questions, or <strong>Apply &amp; Rank</strong> to filter and score candidates.</p>
         </div>
       </section>
 
@@ -196,74 +219,119 @@
         <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
           <div class="flex items-center gap-gutter-xs">
             <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">verified</span>
-            <h2 id="panel-approve-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">3. Approve</h2>
+            <h2 id="panel-approve-title" class="font-headline text-headline-sm text-light-on-surface">3. Approve</h2>
           </div>
-          <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Manual Gate</span>
+          <span class="font-body text-label-sm text-light-on-surface-variant">Manual Gate</span>
         </header>
 
-        <!-- Summary Preview -->
         <div class="flex flex-col gap-gutter-md">
           <div class="flex items-center justify-between">
-            <h3 data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Summary Preview</h3>
-            <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Never auto-sends</span>
+            <h3 class="font-body text-label-md text-light-on-surface">Summary Preview</h3>
+            <span class="font-body text-label-sm text-light-on-surface-variant">Never auto-sends</span>
           </div>
 
           <div class="p-gutter-md rounded-sm bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-sm">
             <div class="flex flex-col gap-gutter-xs">
-              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Target Role</span>
-              <span id="preview-role" data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Sales Manager · FMCG (Pune)</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant">Target Role</span>
+              <span id="preview-role" class="font-body text-label-md text-light-on-surface">Sales Manager · FMCG (Pune)</span>
             </div>
             <div class="pt-gutter-xs border-t border-light-outline-variant flex flex-col gap-gutter-xs">
               <div class="flex items-center justify-between">
-                <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Ranked Shortlist</span>
-                <span id="preview-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">0</span>
+                <span class="font-body text-label-sm text-light-on-surface-variant">Ranked Shortlist</span>
+                <span id="preview-count" class="font-mono text-mono-sm text-light-on-surface tabular-nums">0</span>
               </div>
-              <ol id="preview-list" class="flex flex-col gap-gutter-xs">
-                <!-- Populated by JS -->
-              </ol>
+              <ol id="preview-list" class="flex flex-col gap-gutter-xs"></ol>
             </div>
             <div class="pt-gutter-xs border-t border-light-outline-variant flex flex-col gap-gutter-xs">
-              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Client Questions</span>
-              <span id="preview-questions-count" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">2 missing-field prompts attached</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant">Client Questions</span>
+              <span id="preview-questions-count" class="font-body text-body-sm text-light-on-surface">2 missing-field prompts attached</span>
             </div>
           </div>
         </div>
 
-        <!-- Primary Action -->
         <div class="flex flex-col gap-gutter-sm">
           <button
             id="approve-export-btn"
-            data-component-id="button-primary"
-            data-component-type="button"
-            data-component-variant="primary"
             type="button"
-            class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change disabled:opacity-40 disabled:cursor-not-allowed"
+            disabled
+            class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download_done</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">Approve and Export CSV</span>
+            <span class="font-body text-label-lg">Approve and Export CSV</span>
           </button>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-center text-pretty">
-            Writes CSV + audit log entry. Nothing is sent externally.
+          <p class="font-body text-body-sm text-light-on-surface-variant text-center text-pretty">
+            Downloads CSV + writes audit log entry. Nothing is sent externally.
           </p>
-          <div id="export-feedback" hidden class="p-gutter-sm rounded-sm bg-success-container text-on-success-container flex items-center gap-gutter-xs">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
-            <span id="export-feedback-text" data-design-text-token="label-sm" class="font-body text-label-sm">CSV &amp; audit log entry recorded (synthetic demo).</span>
+          <div id="export-feedback" hidden class="p-gutter-sm rounded-sm bg-success-container text-on-success-container flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+              <span id="export-feedback-text" class="font-body text-label-sm">CSV exported.</span>
+            </div>
+            <a id="export-download-link" href="#" class="underline font-body text-label-sm text-on-success-container">Download again</a>
           </div>
         </div>
       </aside>
-
     </main>
   </div>
 
-  <!-- Audit Log Modal (Last 20 rows) -->
+  <!-- Full CV Drawer Modal -->
+  <div id="cv-modal" hidden class="fixed inset-0 z-50 bg-light-on-surface/40 flex items-center justify-end" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title">
+    <div class="bg-light-surface-container-lowest border-l border-light-outline-variant w-full max-w-2xl h-full flex flex-col">
+      <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-md">
+        <div>
+          <h2 id="cv-modal-title" class="font-headline text-headline-md text-light-on-surface">Candidate CV</h2>
+          <p id="cv-modal-meta" class="font-body text-body-sm text-light-on-surface-variant"></p>
+        </div>
+        <button id="close-cv-btn" type="button" aria-label="Close CV viewer" class="inline-flex items-center justify-center w-8 h-8 rounded-sm border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div id="cv-modal-body" class="overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md"></div>
+    </div>
+  </div>
+
+  <!-- Import CVs Modal -->
+  <div id="import-modal" hidden class="fixed inset-0 z-50 bg-light-on-surface/40 flex items-center justify-center p-gutter-xl" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md w-full max-w-2xl flex flex-col">
+      <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+        <h2 id="import-modal-title" class="font-headline text-headline-md text-light-on-surface">Import Synthetic CVs</h2>
+        <button id="close-import-btn" type="button" class="inline-flex items-center justify-center w-8 h-8 rounded-sm border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="p-gutter-lg flex flex-col gap-gutter-md">
+        <p class="font-body text-body-sm text-light-on-surface-variant">Paste a JSON array of synthetic candidates (do <strong>not</strong> paste real candidate data). They will be split into <code>cv_lines</code> and indexed in SQLite immediately.</p>
+        <textarea id="import-json-input" rows="8" class="w-full px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant font-mono text-mono-sm">[
+  {
+    "synthetic_name": "Kiran Rao (Synthetic)",
+    "current_title": "Sales Manager",
+    "city": "Pune",
+    "willing_to_relocate": false,
+    "current_ctc_lpa": 8.0,
+    "expected_ctc_lpa": 9.4,
+    "notice_days": 30,
+    "total_exp_years": 6.2,
+    "skills": ["distributor management", "modern trade"],
+    "cv_text": "Sales Manager with 6.2 years in FMCG based in Pune.\nSales Manager at Demo FMCG (Jan 2022 - Present): Led distributor management and modern trade growth across 35 stockists."
+  }
+]</textarea>
+        <div class="flex items-center justify-between gap-gutter-md">
+          <span id="import-feedback" class="font-body text-body-sm text-light-on-surface-variant"></span>
+          <button id="submit-import-btn" type="button" class="px-gutter-lg py-gutter-xs rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container font-body text-label-md">Import into Pool</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audit Log Modal -->
   <div id="audit-modal" hidden class="fixed inset-0 z-50 bg-light-on-surface/40 flex items-center justify-center p-gutter-xl" role="dialog" aria-modal="true" aria-labelledby="audit-modal-title">
     <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md w-full max-w-3xl max-h-[80vh] flex flex-col">
       <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-md">
         <div class="flex items-center gap-gutter-sm">
           <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">history</span>
-          <h2 id="audit-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Audit Log (Last 20 Rows)</h2>
+          <h2 id="audit-modal-title" class="font-headline text-headline-md text-light-on-surface">Audit Log (Last 20 Rows)</h2>
         </div>
-        <button id="close-log-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close audit log" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container hover:text-light-on-surface">
+        <button id="close-log-btn" type="button" aria-label="Close audit log" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container hover:text-light-on-surface">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
       </header>
@@ -271,22 +339,30 @@
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="border-b border-light-outline-variant">
-              <th data-design-text-token="label-sm" class="pb-gutter-sm font-body text-label-sm text-light-on-surface-variant">Timestamp</th>
-              <th data-design-text-token="label-sm" class="pb-gutter-sm font-body text-label-sm text-light-on-surface-variant">Action</th>
-              <th data-design-text-token="label-sm" class="pb-gutter-sm font-body text-label-sm text-light-on-surface-variant">Details</th>
+              <th class="pb-gutter-sm font-body text-label-sm text-light-on-surface-variant">Timestamp</th>
+              <th class="pb-gutter-sm font-body text-label-sm text-light-on-surface-variant">Action</th>
+              <th class="pb-gutter-sm font-body text-label-sm text-light-on-surface-variant">Details</th>
             </tr>
           </thead>
-          <tbody id="audit-log-tbody" class="divide-y divide-light-outline-variant">
-            <!-- Populated live from /api/audit -->
-          </tbody>
+          <tbody id="audit-log-tbody" class="divide-y divide-light-outline-variant"></tbody>
         </table>
       </div>
     </div>
   </div>
 
   <script>
-    let currentRequirement = null;
+    let currentBriefKey = "default";
+    let currentQuestions = [
+      { kind: "missing", field: "team size", question: "What is the team size this role manages?" },
+      { kind: "missing", field: "sales targets", question: "What are the expected sales targets or quota for this role?" },
+    ];
+    let currentMissing = ["team size", "sales targets"];
+    let currentConflicts = [];
     let candidates = [];
+    let lastFilteredData = null;
+    let poolCache = { cities: [], roles: [] };
+    let filteredMode = "passed"; // "passed" | "excluded" | "all"
+    let activeTab = "ranked";
 
     function escapeHtml(s) {
       return String(s ?? "")
@@ -309,6 +385,31 @@
       return safe;
     }
 
+    function readRequirementFromForm() {
+      const numOrNull = (id) => {
+        const v = document.getElementById(id).value.trim();
+        return v === "" ? null : Number(v);
+      };
+      const strOrNull = (id) => {
+        const v = document.getElementById(id).value.trim();
+        return v === "" ? null : v;
+      };
+      const list = (id) => document.getElementById(id).value.split(",").map(x => x.trim()).filter(Boolean);
+      return {
+        title: strOrNull("req-title"),
+        industry: strOrNull("req-industry"),
+        city: strOrNull("req-city"),
+        experience_years_min: numOrNull("req-exp"),
+        ctc_min_lpa: numOrNull("req-ctc-min"),
+        ctc_max_lpa: numOrNull("req-ctc-max"),
+        notice_days_max: numOrNull("req-notice"),
+        must_have: list("req-must-input"),
+        nice_to_have: list("req-nice-input"),
+        missing: currentMissing,
+        conflicts: currentConflicts,
+      };
+    }
+
     function renderCriteria(req, questions) {
       document.getElementById("req-title").value = req.title ?? "";
       document.getElementById("req-industry").value = req.industry ?? "";
@@ -317,53 +418,83 @@
       document.getElementById("req-ctc-min").value = req.ctc_min_lpa ?? "";
       document.getElementById("req-ctc-max").value = req.ctc_max_lpa ?? "";
       document.getElementById("req-notice").value = req.notice_days_max ?? "";
+      document.getElementById("req-must-input").value = (req.must_have || []).join(", ");
+      document.getElementById("req-nice-input").value = (req.nice_to_have || []).join(", ");
+      currentMissing = req.missing || [];
+      currentConflicts = req.conflicts || [];
+      currentQuestions = questions || [];
 
-      const mustBox = document.getElementById("must-have-tags");
-      mustBox.innerHTML = (req.must_have || []).length
-        ? req.must_have.map(s => `<span class="inline-flex self-start px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm">${escapeHtml(s)}</span>`).join("")
-        : `<span class="font-body text-body-sm text-light-on-surface-variant">None specified</span>`;
-
-      const niceBox = document.getElementById("nice-to-have-tags");
-      niceBox.innerHTML = (req.nice_to_have || []).length
-        ? req.nice_to_have.map(s => `<span class="inline-flex self-start px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface border border-light-outline-variant font-body text-label-sm">${escapeHtml(s)}</span>`).join("")
-        : `<span class="font-body text-body-sm text-light-on-surface-variant">None specified</span>`;
+      document.getElementById("must-have-tags").innerHTML = (req.must_have || [])
+        .map(s => `<span class="inline-flex px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm">${escapeHtml(s)}</span>`)
+        .join("");
+      document.getElementById("nice-to-have-tags").innerHTML = (req.nice_to_have || [])
+        .map(s => `<span class="inline-flex px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface border border-light-outline-variant font-body text-label-sm">${escapeHtml(s)}</span>`)
+        .join("");
 
       const qList = document.getElementById("client-questions-list");
-      qList.innerHTML = (questions || []).length
-        ? questions.map(q => `
+      qList.innerHTML = currentQuestions.length
+        ? currentQuestions.map(q => `
             <li class="p-gutter-sm rounded-sm ${q.kind === "conflict" ? "bg-light-error-container border border-light-error" : "bg-light-surface-container-low border border-light-outline-variant"}">
-              <p data-design-text-token="body-sm" class="font-body text-body-sm ${q.kind === "conflict" ? "text-light-on-error-container" : "text-light-on-surface"} text-pretty">${escapeHtml(q.question)}</p>
+              <p class="font-body text-body-sm ${q.kind === "conflict" ? "text-light-on-error-container" : "text-light-on-surface"} text-pretty">${escapeHtml(q.question)}</p>
             </li>
           `).join("")
         : `<li class="p-gutter-sm rounded-sm bg-success-container"><p class="font-body text-body-sm text-on-success-container">No missing or conflicting fields.</p></li>`;
 
-      const roleText = `${req.title || "Untitled Role"} · ${req.industry || "Unspecified"} (${req.city || "Any city"})`;
-      document.getElementById("preview-role").textContent = roleText;
-      document.getElementById("preview-questions-count").textContent = `${(questions || []).length} prompt(s) attached`;
+      document.getElementById("preview-role").textContent =
+        `${req.title || "Untitled Role"} · ${req.industry || "Unspecified"} (${req.city || "Any city"})`;
+      document.getElementById("preview-questions-count").textContent = `${currentQuestions.length} prompt(s) attached`;
     }
 
-    function render() {
+    function setActiveTab(tab) {
+      activeTab = tab;
+      const mapping = {
+        pool: document.getElementById("tab-pool-btn"),
+        filtered: document.getElementById("tab-filtered-btn"),
+        ranked: document.getElementById("tab-ranked-btn"),
+      };
+      Object.entries(mapping).forEach(([key, btn]) => {
+        btn.className = key === tab
+          ? "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-secondary-container border border-light-secondary cursor-pointer"
+          : "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant hover:border-light-primary transition-colors cursor-pointer";
+      });
+    }
+
+    function renderShortlist() {
+      document.getElementById("panel-shortlist-title").textContent = "2. Shortlist — Verbatim CV Evidence";
+      document.getElementById("panel-shortlist-subtitle").textContent = "Check off flags verified on call · status & notes save to SQLite";
       const container = document.getElementById("shortlist-container");
       container.innerHTML = "";
+
       if (candidates.length === 0) {
-        container.innerHTML = `<p class="font-body text-body-md text-light-on-surface-variant py-gutter-xl text-center">No candidates match the current filters.</p>`;
+        container.innerHTML = `<p class="font-body text-body-md text-light-on-surface-variant py-gutter-xl text-center">No candidates in shortlist yet. Click <strong>Apply &amp; Rank</strong> to run filters and ranking.</p>`;
       }
 
       candidates.forEach((c, idx) => {
+        const checkedSet = new Set(c.checked_flags || []);
+        const status = c.recruiter_status || "To Call";
+        const note = c.call_note || "";
+
         const card = document.createElement("article");
-        card.setAttribute("data-component-id", "card-action");
-        card.setAttribute("data-component-type", "card");
-        card.setAttribute("data-component-variant", "action");
         card.className = "bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md";
 
         const flagsHtml = (c.flags && c.flags.length > 0)
-          ? c.flags.map(f => `<span title="${escapeHtml(f.reason)}" data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">warning</span><span data-design-text-token="label-sm" class="font-body text-label-sm">Verify on call: ${escapeHtml(f.type)}</span></span>`).join("")
-          : `<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span><span data-design-text-token="label-sm" class="font-body text-label-sm">All criteria aligned</span></span>`;
+          ? c.flags.map(f => {
+              const isChecked = checkedSet.has(f.type);
+              return `<button type="button" onclick="toggleFlagVerified(${idx}, '${escapeHtml(f.type)}')" title="${escapeHtml(f.reason)} — click to mark verified on call" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm ${isChecked ? "bg-success-container text-on-success-container line-through" : "bg-warning-container text-on-warning-container"} cursor-pointer">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">${isChecked ? "check_circle" : "warning"}</span>
+                <span class="font-body text-label-sm">${isChecked ? "Verified" : "Verify on call"}: ${escapeHtml(f.type)}</span>
+              </button>`;
+            }).join("")
+          : `<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span><span class="font-body text-label-sm">All criteria aligned</span></span>`;
+
+        const overrideBadge = c.override_included
+          ? `<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-primary/10 text-light-primary border border-light-primary/20 font-body text-label-sm">Override</span>`
+          : "";
 
         const evidenceHtml = (c.evidence && c.evidence.length > 0)
           ? c.evidence.map(ev => `
               <blockquote class="bg-light-surface-container-low border border-light-outline-variant rounded-sm p-gutter-md">
-                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty max-w-prose">"${highlightTerms(ev.quote, ev.matched_terms)}"</p>
+                <p class="font-body text-body-md text-light-on-surface text-pretty max-w-prose">"${highlightTerms(ev.quote, ev.matched_terms)}"</p>
               </blockquote>
             `).join("")
           : `<blockquote class="bg-light-surface-container-low border border-light-outline-variant rounded-sm p-gutter-md"><p class="font-body text-body-sm text-light-on-surface-variant">No matching verbatim line found in CV.</p></blockquote>`;
@@ -371,42 +502,52 @@
         card.innerHTML = `
           <header class="flex items-center justify-between gap-gutter-md">
             <div class="flex items-center gap-gutter-md">
-              <span data-design-text-token="mono-md" class="font-mono text-mono-md px-gutter-md py-gutter-xs rounded-full bg-light-primary/10 text-light-primary border border-light-primary/20 tabular-nums">#${idx + 1}</span>
+              <span class="font-mono text-mono-md px-gutter-md py-gutter-xs rounded-full bg-light-primary/10 text-light-primary border border-light-primary/20 tabular-nums">#${idx + 1}</span>
               <div>
-                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">${escapeHtml(c.synthetic_name)}</h3>
-                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(c.city)} · ${escapeHtml(c.id)}</p>
+                <div class="flex items-center gap-gutter-xs">
+                  <button type="button" onclick="openCvDrawer('${escapeHtml(c.id)}')" class="font-headline text-headline-sm text-light-on-surface hover:text-light-primary underline-offset-2 hover:underline text-left">${escapeHtml(c.synthetic_name)}</button>
+                  ${overrideBadge}
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(c.city)} · ${escapeHtml(c.id)}</p>
               </div>
             </div>
             <div class="flex items-center gap-gutter-lg">
               <div class="text-right">
-                <span data-design-text-token="label-sm" class="block font-body text-label-sm text-light-on-surface-variant">Exp</span>
-                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">${c.total_exp_years} yrs</span>
+                <span class="block font-body text-label-sm text-light-on-surface-variant">Exp</span>
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums">${c.total_exp_years} yrs</span>
               </div>
               <div class="text-right">
-                <span data-design-text-token="label-sm" class="block font-body text-label-sm text-light-on-surface-variant">CTC</span>
-                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">${c.expected_ctc_lpa} LPA</span>
+                <span class="block font-body text-label-sm text-light-on-surface-variant">CTC</span>
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums">${c.expected_ctc_lpa} LPA</span>
               </div>
               <div class="text-right">
-                <span data-design-text-token="label-sm" class="block font-body text-label-sm text-light-on-surface-variant">Notice</span>
-                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">${c.notice_days} days</span>
+                <span class="block font-body text-label-sm text-light-on-surface-variant">Notice</span>
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums">${c.notice_days} days</span>
               </div>
             </div>
           </header>
 
           <div class="flex flex-col gap-gutter-xs">${evidenceHtml}</div>
 
+          <div class="flex flex-wrap items-center gap-gutter-xs">${flagsHtml}</div>
+
+          <div class="grid grid-cols-12 gap-gutter-xs items-center bg-light-surface-container-low border border-light-outline-variant rounded-sm p-gutter-xs">
+            <select onchange="updateCardStatus(${idx}, this.value)" class="col-span-3 px-gutter-xs py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface">
+              ${["To Call", "Shortlisted", "Hold", "Rejected"].map(st => `<option value="${st}" ${st === status ? "selected" : ""}>${st}</option>`).join("")}
+            </select>
+            <input id="note-${idx}" type="text" value="${escapeHtml(note)}" placeholder="Call verification note..." class="col-span-7 px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface">
+            <button type="button" onclick="saveCardNote(${idx})" class="col-span-2 px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-surface-container font-body text-label-sm text-light-on-surface">Save</button>
+          </div>
+
           <footer class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
-            <div class="flex flex-wrap items-center gap-gutter-xs">${flagsHtml}</div>
+            <button type="button" onclick="openCvDrawer('${escapeHtml(c.id)}')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-body text-label-sm">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">article</span>
+              View Full CV
+            </button>
             <div class="flex items-center gap-gutter-xs">
-              <button type="button" onclick="moveCandidate(${idx}, -1)" ${idx === 0 ? "disabled" : ""} class="px-gutter-md py-gutter-xs rounded-sm border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container disabled:opacity-40 disabled:cursor-not-allowed">
-                <span data-design-text-token="label-sm" class="font-body text-label-sm">Move Up</span>
-              </button>
-              <button type="button" onclick="moveCandidate(${idx}, 1)" ${idx === candidates.length - 1 ? "disabled" : ""} class="px-gutter-md py-gutter-xs rounded-sm border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container disabled:opacity-40 disabled:cursor-not-allowed">
-                <span data-design-text-token="label-sm" class="font-body text-label-sm">Move Down</span>
-              </button>
-              <button type="button" onclick="removeCandidate(${idx})" class="px-gutter-md py-gutter-xs rounded-sm border border-light-outline-variant text-light-error hover:bg-light-error-container hover:text-light-on-error-container">
-                <span data-design-text-token="label-sm" class="font-body text-label-sm">Remove</span>
-              </button>
+              <button type="button" onclick="moveCandidate(${idx}, -1)" ${idx === 0 ? "disabled" : ""} class="px-gutter-md py-gutter-xs rounded-sm border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container disabled:opacity-40 disabled:cursor-not-allowed font-body text-label-sm">Move Up</button>
+              <button type="button" onclick="moveCandidate(${idx}, 1)" ${idx === candidates.length - 1 ? "disabled" : ""} class="px-gutter-md py-gutter-xs rounded-sm border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container disabled:opacity-40 disabled:cursor-not-allowed font-body text-label-sm">Move Down</button>
+              <button type="button" onclick="removeCandidate(${idx})" class="px-gutter-md py-gutter-xs rounded-sm border border-light-outline-variant text-light-error hover:bg-light-error-container hover:text-light-on-error-container font-body text-label-sm">Remove</button>
             </div>
           </footer>
         `;
@@ -414,24 +555,62 @@
       });
 
       document.getElementById("visible-count").textContent = candidates.length;
+      document.getElementById("visible-label").textContent = "ranked candidates";
       document.getElementById("preview-count").textContent = `${candidates.length}`;
       document.getElementById("approve-export-btn").disabled = candidates.length === 0;
-      const previewList = document.getElementById("preview-list");
-      previewList.innerHTML = candidates.map((c, idx) =>
-        `<li class="flex items-center justify-between gap-gutter-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface truncate">#${idx + 1} ${escapeHtml(c.synthetic_name)}</span><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0">${c.expected_ctc_lpa} LPA</span></li>`
+      document.getElementById("preview-list").innerHTML = candidates.map((c, idx) =>
+        `<li class="flex items-center justify-between gap-gutter-xs"><span class="font-body text-body-sm text-light-on-surface truncate">#${idx + 1} ${escapeHtml(c.synthetic_name)}</span><span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0">${escapeHtml(c.recruiter_status || "To Call")}</span></li>`
       ).join("");
     }
+
+    async function persistRecruiterState(c) {
+      await fetch("/api/recruiter-state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          brief_key: currentBriefKey,
+          candidate_id: c.id,
+          status: c.recruiter_status || "To Call",
+          call_note: c.call_note || "",
+          checked_flags: c.checked_flags || [],
+        }),
+      });
+    }
+
+    window.toggleFlagVerified = async function(idx, flagType) {
+      const c = candidates[idx];
+      const set = new Set(c.checked_flags || []);
+      if (set.has(flagType)) set.delete(flagType); else set.add(flagType);
+      c.checked_flags = [...set];
+      renderShortlist();
+      await persistRecruiterState(c);
+    };
+
+    window.updateCardStatus = async function(idx, newStatus) {
+      candidates[idx].recruiter_status = newStatus;
+      renderShortlist();
+      await persistRecruiterState(candidates[idx]);
+    };
+
+    window.saveCardNote = async function(idx) {
+      const input = document.getElementById(`note-${idx}`);
+      candidates[idx].call_note = input.value.trim();
+      await persistRecruiterState(candidates[idx]);
+      input.classList.add("border-success");
+      setTimeout(() => input.classList.remove("border-success"), 700);
+    };
 
     window.moveCandidate = async function(idx, delta) {
       const target = idx + delta;
       if (target < 0 || target >= candidates.length) return;
       const [moved] = candidates.splice(idx, 1);
       candidates.splice(target, 0, moved);
-      render();
+      renderShortlist();
       await fetch("/api/reorder", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          brief_key: currentBriefKey,
           candidate_ids: candidates.map(c => c.id),
           action_note: `moved_${moved.id}_to_${target + 1}`,
         }),
@@ -440,24 +619,235 @@
 
     window.removeCandidate = async function(idx) {
       const [removed] = candidates.splice(idx, 1);
-      render();
+      renderShortlist();
       await fetch("/api/reorder", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          brief_key: currentBriefKey,
           candidate_ids: candidates.map(c => c.id),
           action_note: `removed_${removed.id}`,
         }),
       });
     };
 
-    async function runParseAndSearch() {
+    window.openCvDrawer = async function(cid) {
+      const modal = document.getElementById("cv-modal");
+      document.getElementById("cv-modal-title").textContent = "Loading CV...";
+      document.getElementById("cv-modal-meta").textContent = "";
+      document.getElementById("cv-modal-body").innerHTML = "";
+      modal.hidden = false;
+
+      const resp = await fetch(`/api/candidate/${encodeURIComponent(cid)}`);
+      if (!resp.ok) {
+        document.getElementById("cv-modal-title").textContent = "Candidate not found";
+        return;
+      }
+      const c = await resp.json();
+      document.getElementById("cv-modal-title").textContent = c.synthetic_name;
+      document.getElementById("cv-modal-meta").textContent =
+        `${c.id} · ${c.current_title} · ${c.city}${c.willing_to_relocate ? " (willing to relocate)" : ""} · ${c.total_exp_years} yrs · Current ${c.current_ctc_lpa} / Expected ${c.expected_ctc_lpa} LPA · Notice ${c.notice_days}d`;
+
+      const req = readRequirementFromForm();
+      const terms = [...(req.must_have || []), ...(req.nice_to_have || [])];
+      const sections = ["summary", "skills", "experience", "education"];
+      document.getElementById("cv-modal-body").innerHTML = sections.map(sec => {
+        const lines = (c.cv_lines || []).filter(ln => ln.section === sec);
+        if (!lines.length) return "";
+        return `
+          <div class="border border-light-outline-variant rounded-sm p-gutter-md bg-light-surface-container-low">
+            <h3 class="font-body text-label-sm uppercase text-light-primary mb-gutter-xs">${sec}</h3>
+            <ul class="flex flex-col gap-gutter-xs">
+              ${lines.map(ln => `<li class="font-body text-body-sm text-light-on-surface"><span class="font-mono text-mono-sm text-light-on-surface-variant mr-1">#${ln.line_no}</span>${highlightTerms(ln.text, terms)}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+      }).join("");
+    };
+
+    document.getElementById("close-cv-btn").addEventListener("click", () => { document.getElementById("cv-modal").hidden = true; });
+    document.getElementById("cv-modal").addEventListener("click", (e) => { if (e.target.id === "cv-modal") e.target.hidden = true; });
+
+    async function loadPoolView(q = "", city = "", role = "") {
+      setActiveTab("pool");
+      document.getElementById("panel-shortlist-title").textContent = "Pool — Candidate Database";
+      document.getElementById("panel-shortlist-subtitle").textContent = "Search, filter, or click any row to inspect the full CV";
+      const params = new URLSearchParams({ q, city, role, limit: "200" });
+      const resp = await fetch(`/api/pool?${params}`);
+      const data = await resp.json();
+      poolCache = { cities: data.cities, roles: data.roles };
+      document.getElementById("funnel-pool").textContent = `(${data.total})`;
+      document.getElementById("visible-count").textContent = data.matched_count;
+      document.getElementById("visible-label").textContent = `matched (showing ${data.candidates.length})`;
+
+      const container = document.getElementById("shortlist-container");
+      container.innerHTML = `
+        <div class="grid grid-cols-12 gap-gutter-xs">
+          <input id="pool-search-q" type="text" value="${escapeHtml(q)}" placeholder="Search name, skill, ID..." class="col-span-5 px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant font-body text-body-sm">
+          <select id="pool-filter-city" class="col-span-3 px-gutter-xs py-gutter-xs rounded-sm border border-light-outline-variant font-body text-body-sm">
+            <option value="">All cities</option>
+            ${data.cities.map(ct => `<option value="${escapeHtml(ct)}" ${ct === city ? "selected" : ""}>${escapeHtml(ct)}</option>`).join("")}
+          </select>
+          <select id="pool-filter-role" class="col-span-3 px-gutter-xs py-gutter-xs rounded-sm border border-light-outline-variant font-body text-body-sm">
+            <option value="">All roles</option>
+            ${data.roles.map(rl => `<option value="${escapeHtml(rl)}" ${rl === role ? "selected" : ""}>${escapeHtml(rl)}</option>`).join("")}
+          </select>
+          <button id="pool-apply-btn" type="button" class="col-span-1 px-gutter-xs py-gutter-xs rounded-sm bg-light-primary text-light-on-primary font-body text-label-sm">Go</button>
+        </div>
+        <div class="overflow-x-auto max-h-[60vh] overflow-y-auto border border-light-outline-variant rounded-sm">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-light-surface-container border-b border-light-outline-variant">
+              <tr>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Candidate</th>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Title</th>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">City</th>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant text-right">Exp / CTC / Notice</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              ${data.candidates.map(c => `
+                <tr onclick="openCvDrawer('${escapeHtml(c.id)}')" class="hover:bg-light-surface-container-low cursor-pointer">
+                  <td class="px-gutter-sm py-gutter-xs">
+                    <div class="font-body text-body-sm font-semibold text-light-on-surface">${escapeHtml(c.synthetic_name)}</div>
+                    <div class="font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(c.id)}</div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface-variant">${escapeHtml(c.current_title)}</td>
+                  <td class="px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface-variant">${escapeHtml(c.city)}${c.willing_to_relocate ? " (reloc)" : ""}</td>
+                  <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface text-right tabular-nums">${c.total_exp_years}y · ${c.expected_ctc_lpa}L · ${c.notice_days}d</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      const go = () => loadPoolView(
+        document.getElementById("pool-search-q").value.trim(),
+        document.getElementById("pool-filter-city").value,
+        document.getElementById("pool-filter-role").value,
+      );
+      document.getElementById("pool-apply-btn").addEventListener("click", go);
+      document.getElementById("pool-search-q").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+      document.getElementById("pool-filter-city").addEventListener("change", go);
+      document.getElementById("pool-filter-role").addEventListener("change", go);
+    }
+
+    async function loadFilteredView() {
+      setActiveTab("filtered");
+      const resp = await fetch("/api/filtered", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requirement: readRequirementFromForm(),
+          raw_brief: document.getElementById("brief-textarea").value.trim(),
+          brief_key: currentBriefKey,
+        }),
+      });
+      lastFilteredData = await resp.json();
+      document.getElementById("funnel-pool").textContent = `(${lastFilteredData.pool})`;
+      document.getElementById("funnel-filtered").textContent = `(${lastFilteredData.passed_count})`;
+      renderFilteredTable();
+    }
+
+    function renderFilteredTable() {
+      if (!lastFilteredData) return;
+      const d = lastFilteredData;
+      const rows = filteredMode === "passed"
+        ? d.passed
+        : (filteredMode === "excluded" ? d.excluded : [...d.passed, ...d.excluded]);
+      const capped = rows.slice(0, 200);
+
+      document.getElementById("panel-shortlist-title").textContent = `Filtered — ${d.passed_count} Passed / ${d.excluded_count} Excluded`;
+      document.getElementById("panel-shortlist-subtitle").textContent = "Rule-by-rule pass/fail reasons · override excluded candidates";
+      document.getElementById("visible-count").textContent = rows.length;
+      document.getElementById("visible-label").textContent = `${filteredMode} (showing ${capped.length})`;
+
+      const r = d.excluded_reasons;
+      const pillCls = (active) => active
+        ? "px-gutter-md py-gutter-xs rounded-sm bg-light-primary text-light-on-primary font-body text-label-sm"
+        : "px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant font-body text-label-sm text-light-on-surface";
+
+      const badge = (dec) => {
+        if (dec === "PASS") return `<span class="px-gutter-xs py-gutter-xs rounded-sm bg-success-container text-on-success-container font-body text-label-sm">PASS</span>`;
+        if (dec === "PASS_SOFT") return `<span class="px-gutter-xs py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-body text-label-sm">SOFT MARGIN</span>`;
+        if (dec === "OVERRIDE") return `<span class="px-gutter-xs py-gutter-xs rounded-sm bg-light-primary/10 text-light-primary border border-light-primary/20 font-body text-label-sm">OVERRIDE</span>`;
+        return `<span class="px-gutter-xs py-gutter-xs rounded-sm bg-light-error-container text-light-on-error-container font-body text-label-sm">EXCLUDED</span>`;
+      };
+
+      document.getElementById("shortlist-container").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" onclick="setFilteredMode('passed')" class="${pillCls(filteredMode === 'passed')}">Passed (${d.passed_count})</button>
+            <button type="button" onclick="setFilteredMode('excluded')" class="${pillCls(filteredMode === 'excluded')}">Excluded (${d.excluded_count})</button>
+            <button type="button" onclick="setFilteredMode('all')" class="${pillCls(filteredMode === 'all')}">All (${d.pool})</button>
+          </div>
+          <div class="flex flex-wrap gap-gutter-xs font-body text-body-sm text-light-on-surface-variant">
+            <span>City: <strong>${r.city}</strong></span> ·
+            <span>CTC: <strong>${r.ctc}</strong></span> ·
+            <span>Notice: <strong>${r.notice}</strong></span> ·
+            <span>Exp: <strong>${r.experience}</strong></span>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-[58vh] overflow-y-auto border border-light-outline-variant rounded-sm">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-light-surface-container border-b border-light-outline-variant">
+              <tr>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Candidate</th>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Decision &amp; Reason</th>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              ${capped.map(c => `
+                <tr class="hover:bg-light-surface-container-low">
+                  <td class="px-gutter-sm py-gutter-xs cursor-pointer" onclick="openCvDrawer('${escapeHtml(c.id)}')">
+                    <div class="font-body text-body-sm font-semibold text-light-on-surface hover:text-light-primary">${escapeHtml(c.synthetic_name)}</div>
+                    <div class="font-mono text-mono-sm text-light-on-surface-variant">${escapeHtml(c.id)} · ${escapeHtml(c.city)} · ${c.total_exp_years}y · ${c.expected_ctc_lpa}L · ${c.notice_days}d</div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs">
+                    <div class="flex flex-col gap-gutter-xs items-start">
+                      ${badge(c.decision)}
+                      <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml((c.reasons || []).join("; "))}</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs text-right">
+                    ${c.decision === "EXCLUDED"
+                      ? `<button type="button" onclick="toggleOverride('${escapeHtml(c.id)}', true)" class="px-gutter-sm py-gutter-xs rounded-sm border border-light-primary text-light-primary hover:bg-light-primary hover:text-light-on-primary font-body text-label-sm">Override &amp; Include</button>`
+                      : (c.override_included
+                          ? `<button type="button" onclick="toggleOverride('${escapeHtml(c.id)}', false)" class="px-gutter-sm py-gutter-xs rounded-sm border border-light-error text-light-error hover:bg-light-error-container font-body text-label-sm">Remove Override</button>`
+                          : `<button type="button" onclick="openCvDrawer('${escapeHtml(c.id)}')" class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant text-light-on-surface font-body text-label-sm">View CV</button>`)}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    window.setFilteredMode = function(mode) {
+      filteredMode = mode;
+      renderFilteredTable();
+    };
+
+    window.toggleOverride = async function(cid, include) {
+      await fetch("/api/override", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          brief_key: currentBriefKey,
+          candidate_id: cid,
+          include,
+          reason: "Recruiter manual override from Filtered view",
+        }),
+      });
+      await loadFilteredView();
+    };
+
+    async function runParseOnly() {
       const briefText = document.getElementById("brief-textarea").value.trim();
       if (!briefText) return;
-      document.getElementById("brief-status-badge").textContent = "Running...";
-      document.getElementById("export-feedback").hidden = true;
-
-      const parseResp = await fetch("/api/parse-brief", {
+      document.getElementById("brief-status-badge").textContent = "Parsing...";
+      const resp = await fetch("/api/parse-brief", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -465,33 +855,51 @@
           use_llm: document.getElementById("use-llm-toggle").checked,
         }),
       });
-      const parsed = await parseResp.json();
-      currentRequirement = parsed.requirement;
+      const parsed = await resp.json();
       renderCriteria(parsed.requirement, parsed.questions);
       document.getElementById("parser-mode-label").textContent =
         `Parser: ${parsed.parser_mode} · ${parsed.redaction.total_redactions} redacted`;
+      document.getElementById("brief-status-badge").textContent = "Parsed";
+    }
 
-      const searchResp = await fetch("/api/search", {
+    async function runApplyAndSearch() {
+      document.getElementById("brief-status-badge").textContent = "Ranking...";
+      document.getElementById("export-feedback").hidden = true;
+      const req = readRequirementFromForm();
+      const resp = await fetch("/api/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          requirement: currentRequirement,
-          raw_brief: briefText,
+          requirement: req,
+          raw_brief: document.getElementById("brief-textarea").value.trim(),
           top_k_final: 6,
+          brief_key: currentBriefKey,
         }),
       });
-      const searchData = await searchResp.json();
-      document.getElementById("funnel-pool").textContent = `(${searchData.funnel.pool})`;
-      document.getElementById("funnel-filtered").textContent = `(${searchData.funnel.passed_filters})`;
-      document.getElementById("funnel-ranked").textContent = `(${searchData.funnel.ranked})`;
-      candidates = searchData.shortlist;
+      const data = await resp.json();
+      document.getElementById("funnel-pool").textContent = `(${data.funnel.pool})`;
+      document.getElementById("funnel-filtered").textContent = `(${data.funnel.passed_filters})`;
+      document.getElementById("funnel-ranked").textContent = `(${data.funnel.ranked})`;
+      candidates = data.shortlist;
       setActiveTab("ranked");
-      document.getElementById("panel-shortlist-title").textContent = "2. Shortlist — Verbatim CV Evidence";
-      render();
-      document.getElementById("brief-status-badge").textContent = `${searchData.latency_seconds}s`;
+      renderShortlist();
+      document.getElementById("brief-status-badge").textContent = `${data.latency_seconds}s`;
     }
 
-    document.getElementById("parse-brief-btn").addEventListener("click", runParseAndSearch);
+    document.getElementById("parse-only-btn").addEventListener("click", runParseOnly);
+    document.getElementById("apply-search-btn").addEventListener("click", runApplyAndSearch);
+    document.getElementById("tab-pool-btn").addEventListener("click", () => loadPoolView());
+    document.getElementById("tab-filtered-btn").addEventListener("click", loadFilteredView);
+    document.getElementById("tab-ranked-btn").addEventListener("click", () => { setActiveTab("ranked"); renderShortlist(); });
+
+    document.getElementById("copy-questions-btn").addEventListener("click", async () => {
+      const text = currentQuestions.map((q, i) => `${i + 1}. ${q.question}`).join("\n");
+      if (!text) return;
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      const lbl = document.getElementById("copy-questions-label");
+      lbl.textContent = "Copied!";
+      setTimeout(() => { lbl.textContent = "Copy"; }, 1200);
+    });
 
     document.getElementById("approve-export-btn").addEventListener("click", async () => {
       if (candidates.length === 0) return;
@@ -509,6 +917,8 @@
             expected_ctc_lpa: c.expected_ctc_lpa,
             notice_days: c.notice_days,
             total_exp_years: c.total_exp_years,
+            status: c.recruiter_status || "To Call",
+            call_note: c.call_note || "",
             evidence_quotes: (c.evidence || []).map(e => e.quote),
             flags: (c.flags || []).map(f => f.type),
           })),
@@ -516,139 +926,95 @@
       });
       const data = await resp.json();
       document.getElementById("export-feedback-text").textContent =
-        `Exported ${data.count} candidates to exports/${data.csv_file} (audit #${data.audit_id}). No external send.`;
+        `Exported ${data.count} candidates (audit #${data.audit_id}). No external send.`;
+      const dl = document.getElementById("export-download-link");
+      dl.href = data.download_url;
+      dl.download = data.csv_file;
       document.getElementById("export-feedback").hidden = false;
+      // Trigger direct browser CSV download automatically
+      const a = document.createElement("a");
+      a.href = data.download_url;
+      a.download = data.csv_file;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     });
 
-    const modal = document.getElementById("audit-modal");
+    // Import CVs modal
+    const importModal = document.getElementById("import-modal");
+    document.getElementById("open-import-btn").addEventListener("click", () => { importModal.hidden = false; });
+    document.getElementById("close-import-btn").addEventListener("click", () => { importModal.hidden = true; });
+    document.getElementById("submit-import-btn").addEventListener("click", async () => {
+      const fb = document.getElementById("import-feedback");
+      try {
+        const parsed = JSON.parse(document.getElementById("import-json-input").value);
+        const list = Array.isArray(parsed) ? parsed : [parsed];
+        const resp = await fetch("/api/import-candidates", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ candidates: list }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          fb.textContent = data.detail || "Import failed.";
+          return;
+        }
+        fb.textContent = `Imported ${data.imported_count} CV(s) (audit #${data.audit_id}).`;
+        const poolResp = await fetch("/api/pool?limit=1");
+        const poolData = await poolResp.json();
+        document.getElementById("funnel-pool").textContent = `(${poolData.total})`;
+      } catch (err) {
+        fb.textContent = `Invalid JSON: ${err.message}`;
+      }
+    });
+
+    // Audit Log modal
+    const auditModal = document.getElementById("audit-modal");
     document.getElementById("open-log-btn").addEventListener("click", async () => {
       const resp = await fetch("/api/audit?limit=20");
       const data = await resp.json();
-      const tbody = document.getElementById("audit-log-tbody");
-      tbody.innerHTML = (data.events || []).map(row => `
+      document.getElementById("audit-log-tbody").innerHTML = (data.events || []).map(row => `
         <tr>
-          <td data-design-text-token="mono-sm" class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">${escapeHtml(row.timestamp.slice(11, 19))}</td>
-          <td data-design-text-token="mono-sm" class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-primary">${escapeHtml(row.action)}</td>
-          <td data-design-text-token="body-sm" class="py-gutter-sm font-body text-body-sm text-light-on-surface">${escapeHtml(JSON.stringify(row.payload))}</td>
+          <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">${escapeHtml(row.timestamp.slice(11, 19))}</td>
+          <td class="py-gutter-sm pr-gutter-md font-mono text-mono-sm text-light-primary">${escapeHtml(row.action)}</td>
+          <td class="py-gutter-sm font-body text-body-sm text-light-on-surface">${escapeHtml(JSON.stringify(row.payload))}</td>
         </tr>
       `).join("");
-      modal.hidden = false;
+      auditModal.hidden = false;
     });
-    document.getElementById("close-log-btn").addEventListener("click", () => {
-      modal.hidden = true;
-    });
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) modal.hidden = true;
-    });
+    document.getElementById("close-log-btn").addEventListener("click", () => { auditModal.hidden = true; });
+    auditModal.addEventListener("click", (e) => { if (e.target.id === "audit-modal") auditModal.hidden = true; });
 
-    function setActiveTab(tab) {
-      const mapping = {
-        pool: document.getElementById("tab-pool-btn"),
-        filtered: document.getElementById("tab-filtered-btn"),
-        ranked: document.getElementById("tab-ranked-btn"),
-      };
-      Object.entries(mapping).forEach(([key, btn]) => {
-        if (!btn) return;
-        if (key === tab) {
-          btn.className = "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-secondary-container border border-light-secondary cursor-pointer";
-        } else {
-          btn.className = "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant hover:border-light-primary transition-colors cursor-pointer";
-        }
-      });
-    }
-
-    function renderCandidateTable(rows, subtitle) {
-      const container = document.getElementById("shortlist-container");
-      const titleEl = document.getElementById("panel-shortlist-title");
-      titleEl.textContent = subtitle;
-      if (!rows || rows.length === 0) {
-        container.innerHTML = `<p class="font-body text-body-md text-light-on-surface-variant py-gutter-xl text-center">No candidates to show.</p>`;
-        return;
-      }
-      container.innerHTML = `
-        <div class="overflow-x-auto max-h-[68vh] overflow-y-auto border border-light-outline-variant rounded-sm">
-          <table class="w-full text-left border-collapse">
-            <thead class="sticky top-0 bg-light-surface-container border-b border-light-outline-variant">
-              <tr>
-                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">ID</th>
-                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Synthetic Name</th>
-                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Title</th>
-                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">City</th>
-                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant text-right">Exp</th>
-                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant text-right">CTC</th>
-                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant text-right">Notice</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-light-outline-variant">
-              ${rows.map(c => `
-                <tr class="hover:bg-light-surface-container-low">
-                  <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface-variant tabular-nums">${escapeHtml(c.id)}</td>
-                  <td class="px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface">${escapeHtml(c.synthetic_name)}</td>
-                  <td class="px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface-variant">${escapeHtml(c.current_title)}</td>
-                  <td class="px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface-variant">${escapeHtml(c.city)}${c.willing_to_relocate ? " (reloc)" : ""}</td>
-                  <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface text-right tabular-nums">${c.total_exp_years}y</td>
-                  <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface text-right tabular-nums">${c.expected_ctc_lpa}</td>
-                  <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface text-right tabular-nums">${c.notice_days}d</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    document.getElementById("tab-pool-btn").addEventListener("click", async () => {
-      setActiveTab("pool");
-      const resp = await fetch("/api/pool?limit=600");
-      const data = await resp.json();
-      document.getElementById("funnel-pool").textContent = `(${data.total})`;
-      document.getElementById("visible-count").textContent = data.total;
-      renderCandidateTable(data.candidates, `Pool — All ${data.total} Synthetic CVs`);
-    });
-
-    document.getElementById("tab-filtered-btn").addEventListener("click", async () => {
-      setActiveTab("filtered");
-      if (!currentRequirement) {
-        await runParseAndSearch();
-        setActiveTab("filtered");
-      }
-      const resp = await fetch("/api/filtered", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          requirement: currentRequirement,
-          raw_brief: document.getElementById("brief-textarea").value.trim(),
-        }),
-      });
-      const data = await resp.json();
-      document.getElementById("funnel-filtered").textContent = `(${data.passed_count})`;
-      document.getElementById("visible-count").textContent = data.passed_count;
-      const r = data.excluded_reasons;
-      renderCandidateTable(
-        data.candidates,
-        `Filtered — ${data.passed_count} Passed (${data.excluded_count} Excluded)`
-      );
-      const container = document.getElementById("shortlist-container");
-      container.insertAdjacentHTML(
-        "afterbegin",
-        `<div class="flex flex-wrap gap-gutter-xs">
-          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant font-body text-label-sm text-light-on-surface-variant">Excluded by City: <strong>${r.city}</strong></span>
-          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant font-body text-label-sm text-light-on-surface-variant">Excluded by CTC: <strong>${r.ctc}</strong></span>
-          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant font-body text-label-sm text-light-on-surface-variant">Excluded by Notice: <strong>${r.notice}</strong></span>
-          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant font-body text-label-sm text-light-on-surface-variant">Excluded by Exp: <strong>${r.experience}</strong></span>
-        </div>`
-      );
-    });
-
-    document.getElementById("tab-ranked-btn").addEventListener("click", () => {
-      setActiveTab("ranked");
-      document.getElementById("panel-shortlist-title").textContent = "2. Shortlist — Verbatim CV Evidence";
-      render();
-    });
-
-    // Keep the initial screen at Pool (600) -> Filtered (—) -> Ranked (—)
-    // so the demo starts cleanly before clicking "Parse Brief / Search".
-    document.getElementById("approve-export-btn").disabled = true;
+    // Load sample briefs dropdown on startup (stays on Pool 600 state without auto-ranking!)
+    (async () => {
+      try {
+        const resp = await fetch("/api/briefs");
+        const data = await resp.json();
+        const sel = document.getElementById("sample-brief-select");
+        const byId = {};
+        (data.briefs || []).forEach(b => {
+          byId[b.id] = b;
+          const opt = document.createElement("option");
+          opt.value = b.id;
+          opt.textContent = `${b.id} · ${b.role_family} (${b.category})`;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", () => {
+          const b = byId[sel.value];
+          currentBriefKey = b ? b.id : "default";
+          if (b) {
+            document.getElementById("brief-textarea").value = b.brief_text;
+            runParseOnly();
+          }
+        });
+      } catch (_) {}
+      // Refresh pool count without auto-running ranking
+      try {
+        const poolResp = await fetch("/api/pool?limit=1");
+        const poolData = await poolResp.json();
+        document.getElementById("funnel-pool").textContent = `(${poolData.total})`;
+      } catch (_) {}
+    })();
   </script>
 </body>
 </html>

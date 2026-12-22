@@ -1,0 +1,218 @@
+[
+  {
+    "id": "B01",
+    "category": "vague_demo",
+    "role_family": "sales",
+    "brief_text": "Need a Sales Manager for our FMCG client in Pune. 5+ years experience. Must have distributor management. Nice to have modern trade. CTC 8-10 LPA, notice max 60 days. Contact Rajesh Kulkarni at rajesh.k@example-fmcg.test or 9876543210.",
+    "expected": {
+      "title": "Sales Manager",
+      "industry": "FMCG",
+      "city": "Pune",
+      "experience_years_min": 5,
+      "ctc_min_lpa": 8,
+      "ctc_max_lpa": 10,
+      "notice_days_max": 60,
+      "must_have_contains": ["distributor management"],
+      "nice_to_have_contains": ["modern trade"],
+      "missing_contains": ["team size", "sales targets"],
+      "conflicts": []
+    }
+  },
+  {
+    "id": "B02",
+    "category": "complete",
+    "role_family": "sales",
+    "brief_text": "Hiring Area Sales Manager for FMCG company in Mumbai. 6-9 years exp. Team of 12 reportees. Annual revenue target 25 Cr. Must have: general trade, distributor management. Nice to have: modern trade. CTC 12-16 LPA. Notice period 30 days.",
+    "expected": {
+      "title": "Area Sales Manager",
+      "industry": "FMCG",
+      "city": "Mumbai",
+      "experience_years_min": 6,
+      "ctc_min_lpa": 12,
+      "ctc_max_lpa": 16,
+      "notice_days_max": 30,
+      "must_have_contains": ["general trade", "distributor management"],
+      "nice_to_have_contains": ["modern trade"],
+      "conflicts": []
+    }
+  },
+  {
+    "id": "B03",
+    "category": "complete",
+    "role_family": "accounts",
+    "brief_text": "Looking for Senior Accountant in BFSI firm based in Bengaluru. 5+ years experience. Must have: GST, TDS, Tally, statutory audit. Nice to have: SAP FICO. Budget 9-12 LPA. Notice up to 45 days.",
+    "expected": {
+      "title": "Senior Accountant",
+      "industry": "BFSI",
+      "city": "Bengaluru",
+      "experience_years_min": 5,
+      "ctc_min_lpa": 9,
+      "ctc_max_lpa": 12,
+      "notice_days_max": 45,
+      "conflicts": []
+    }
+  },
+  {
+    "id": "B04",
+    "category": "vague",
+    "role_family": "accounts",
+    "brief_text": "Need an Accountant with GST and reconciliation skills. Urgent requirement.",
+    "expected": {
+      "title": "Accountant",
+      "missing_contains": ["industry", "city", "experience_years_min", "ctc_band", "notice_days_max"]
+    }
+  },
+  {
+    "id": "B05",
+    "category": "complete",
+    "role_family": "hr",
+    "brief_text": "Hiring HR Manager for Manufacturing client in Chennai. 7+ years experience. Managing team of 4 members. Must have: statutory compliance, employee relations, payroll. Nice to have: HRIS, POSH. CTC 10-14 LPA. Notice max 60 days.",
+    "expected": {
+      "title": "HR Manager",
+      "industry": "Manufacturing",
+      "city": "Chennai",
+      "experience_years_min": 7,
+      "ctc_min_lpa": 10,
+      "ctc_max_lpa": 14,
+      "notice_days_max": 60,
+      "conflicts": []
+    }
+  },
+  {
+    "id": "B06",
+    "category": "conflicting",
+    "role_family": "hr",
+    "brief_text": "Talent Acquisition Specialist for IT services in Hyderabad. Fresher welcome, minimum 4 years experience required. Must have: talent acquisition, HRIS. CTC 12-8 LPA. Immediate joiner, notice period 60 days acceptable.",
+    "expected": {
+      "title": "Talent Acquisition Specialist",
+      "city": "Hyderabad",
+      "conflicts_contains": ["ctc_range_inverted", "fresher_vs_experience", "immediate_vs_notice"]
+    }
+  },
+  {
+    "id": "B07",
+    "category": "complete",
+    "role_family": "operations",
+    "brief_text": "Operations Manager for Logistics company in Delhi NCR. 6+ years experience. Team size 25 members. Must have: shift scheduling, SLA management, warehouse management. Nice to have: lean manufacturing. CTC 11-15 LPA. Notice max 30 days.",
+    "expected": {
+      "title": "Operations Manager",
+      "industry": "Logistics",
+      "city": "Delhi NCR",
+      "experience_years_min": 6,
+      "ctc_min_lpa": 11,
+      "ctc_max_lpa": 15,
+      "notice_days_max": 30,
+      "conflicts": []
+    }
+  },
+  {
+    "id": "B08",
+    "category": "vague",
+    "role_family": "operations",
+    "brief_text": "Need an Operations Manager for our Retail warehouse. Must know inventory management and ERP. Budget up to 14 LPA.",
+    "expected": {
+      "title": "Operations Manager",
+      "industry": "Retail",
+      "ctc_max_lpa": 14,
+      "missing_contains": ["city", "experience_years_min", "ctc_min_lpa", "notice_days_max", "team size"]
+    }
+  },
+  {
+    "id": "B09",
+    "category": "complete",
+    "role_family": "it_support",
+    "brief_text": "IT Support Engineer for SaaS firm in Noida. 3+ years experience. Must have: Active Directory, Office 365, ServiceNow, ticketing. Nice to have: Linux. CTC 6-8 LPA. Notice max 30 days.",
+    "expected": {
+      "title": "IT Support Engineer",
+      "industry": "IT / Software",
+      "city": "Noida",
+      "experience_years_min": 3,
+      "ctc_min_lpa": 6,
+      "ctc_max_lpa": 8,
+      "notice_days_max": 30,
+      "conflicts": []
+    }
+  },
+  {
+    "id": "B10",
+    "category": "conflicting",
+    "role_family": "it_support",
+    "brief_text": "Desktop Support Engineer required in Mumbai and also must be based in Kolkata full time. 2+ years exp. Must have: Windows Server, networking. CTC 5-7 LPA. Notice 15 days.",
+    "expected": {
+      "title": "Desktop Support Engineer",
+      "conflicts_contains": ["multiple_cities"]
+    }
+  },
+  {
+    "id": "B11",
+    "category": "complete",
+    "role_family": "quality",
+    "brief_text": "Quality Manager for Pharma manufacturing plant in Ahmedabad. 8+ years experience. Team of 10 reportees. Must have: ISO 9001, GMP, root cause analysis, CAPA. Nice to have: Six Sigma. CTC 14-18 LPA. Notice max 60 days.",
+    "expected": {
+      "title": "Quality Manager",
+      "industry": "Pharma",
+      "city": "Ahmedabad",
+      "experience_years_min": 8,
+      "ctc_min_lpa": 14,
+      "ctc_max_lpa": 18,
+      "notice_days_max": 60,
+      "conflicts": []
+    }
+  },
+  {
+    "id": "B12",
+    "category": "vague",
+    "role_family": "quality",
+    "brief_text": "Looking for QA Engineer in Pune for Automotive plant. 4+ years exp. CAPA and Kaizen required. Please speak with Mr. Vikram Desai at +91 98201 12345.",
+    "expected": {
+      "title": "QA Engineer",
+      "industry": "Automotive",
+      "city": "Pune",
+      "experience_years_min": 4,
+      "missing_contains": ["ctc_band", "notice_days_max"]
+    }
+  },
+  {
+    "id": "B13",
+    "category": "complete",
+    "role_family": "supply_chain",
+    "brief_text": "Supply Chain Manager for E-commerce company in Gurugram. 6+ years experience. Team of 8 members. Must have: demand planning, vendor management, SAP MM, inventory management. Nice to have: Power BI. CTC 15-20 LPA. Notice max 45 days.",
+    "expected": {
+      "title": "Supply Chain Manager",
+      "industry": "E-commerce",
+      "city": "Gurugram",
+      "experience_years_min": 6,
+      "ctc_min_lpa": 15,
+      "ctc_max_lpa": 20,
+      "notice_days_max": 45,
+      "conflicts": []
+    }
+  },
+  {
+    "id": "B14",
+    "category": "conflicting",
+    "role_family": "supply_chain",
+    "brief_text": "Procurement Manager for Manufacturing client in Coimbatore. 5+ years exp. Must have: procurement, vendor management. CTC 18-12 LPA. Notice max 30 days.",
+    "expected": {
+      "title": "Procurement Manager",
+      "city": "Coimbatore",
+      "conflicts_contains": ["ctc_range_inverted"]
+    }
+  },
+  {
+    "id": "B15",
+    "category": "vague",
+    "role_family": "sales",
+    "brief_text": "Need a Key Account Manager in Jaipur for Healthcare client. 4+ years B2B sales. CTC 9-11 LPA. Immediate joiner. Hiring Manager: Ananya Mehta, ananya.m@example-health.test.",
+    "expected": {
+      "title": "Key Account Manager",
+      "industry": "Healthcare",
+      "city": "Jaipur",
+      "experience_years_min": 4,
+      "ctc_min_lpa": 9,
+      "ctc_max_lpa": 11,
+      "notice_days_max": 0,
+      "missing_contains": ["team size", "sales targets"]
+    }
+  }
+]

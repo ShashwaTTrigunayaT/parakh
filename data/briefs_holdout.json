@@ -1,0 +1,78 @@
+[
+  {
+    "id": "H01",
+    "category": "holdout_whatsapp",
+    "role_family": "sales",
+    "brief_text": "Hi team, urgent closure for client.\nRole - Area Sales Manager (FMCG)\nLoc: Indore\nExp: 5-7 years\nCTC: ₹8L to 10L\nNotice: 2 months max\nMust: general trade, distributor management\nBonus: modern trade",
+    "expected": {
+      "title": "Area Sales Manager",
+      "industry": "FMCG",
+      "city": "Indore",
+      "experience_years_min": 5.0,
+      "ctc_min_lpa": 8.0,
+      "ctc_max_lpa": 10.0,
+      "notice_days_max": 60
+    }
+  },
+  {
+    "id": "H02",
+    "category": "holdout_email_snippet",
+    "role_family": "accounts",
+    "brief_text": "We have an opening for a Senior Accountant in our Vadodara office (Manufacturing unit). Candidate should bring 4+ yrs handling GST, TDS and Tally. Salary around 800000 per annum. Need someone who can join in 30 days. Please share profiles soon.",
+    "expected": {
+      "title": "Senior Accountant",
+      "industry": "Manufacturing",
+      "city": "Vadodara",
+      "experience_years_min": 4.0,
+      "ctc_min_lpa": 8.0,
+      "ctc_max_lpa": 8.0,
+      "notice_days_max": 30
+    }
+  },
+  {
+    "id": "H03",
+    "category": "holdout_terse",
+    "role_family": "it_support",
+    "brief_text": "IT Support Engineer / Bengaluru / 3+ yrs / Active Directory, Office 365 / 6–8 lacs / immediate joiner preferred. Ask Priya if you need the laptop specs.",
+    "expected": {
+      "title": "IT Support Engineer",
+      "industry": null,
+      "city": "Bengaluru",
+      "experience_years_min": 3.0,
+      "ctc_min_lpa": 6.0,
+      "ctc_max_lpa": 8.0,
+      "notice_days_max": 0
+    }
+  },
+  {
+    "id": "H04",
+    "category": "holdout_conflicting",
+    "role_family": "operations",
+    "brief_text": "Operations Manager wanted for Nagpur plant (Automotive). Fresher OK, though client ideally wants 5+ years experience. Budget up to 10 LPA. Immediate joiner, notice 60 days is fine too.",
+    "expected": {
+      "title": "Operations Manager",
+      "industry": "Automotive",
+      "city": "Nagpur",
+      "experience_years_min": 5.0,
+      "ctc_min_lpa": null,
+      "ctc_max_lpa": 10.0,
+      "notice_days_max": 60,
+      "conflicts_contains": ["fresher_vs_experience", "immediate_vs_notice"]
+    }
+  },
+  {
+    "id": "H05",
+    "category": "holdout_vague_multi_line",
+    "role_family": "supply_chain",
+    "brief_text": "Looking for someone strong in procurement and vendor management for a Pharma firm. Location flexible (not finalized). Min 6 years exp. Pay scale 12-16 LPA. Notice period not shared by client yet.",
+    "expected": {
+      "title": null,
+      "industry": "Pharma",
+      "city": null,
+      "experience_years_min": 6.0,
+      "ctc_min_lpa": 12.0,
+      "ctc_max_lpa": 16.0,
+      "notice_days_max": null
+    }
+  }
+]

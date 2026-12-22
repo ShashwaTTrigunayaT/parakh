@@ -1,0 +1,22 @@
+# Secrets & local environment
+.env
+.env.*
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local SQLite database & generated artifacts
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+exports/
+
+# OS / editor
+.DS_Store
+Thumbs.db

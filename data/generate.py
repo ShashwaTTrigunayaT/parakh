@@ -741,8 +741,226 @@ def generate_holdout_v2_dataset(
     return gt_payload
 
 
+# ---------------------------------------------------------------------------
+# Held-out v3 dataset: flags UNCORRELATED with relevance (seed 7703)
+# ---------------------------------------------------------------------------
+
+HOLDOUT_V3_PROFILES: Dict[str, Dict[str, object]] = {
+    "U01": {
+        "title": "Area Sales Manager",
+        "city": "Ahmedabad",
+        "exp_range": (5.2, 8.0),
+        "ctc_range": (9.5, 12.8),
+        "notice_max": 45,
+        "good_summary": "Area Sales Manager scaling packaged consumer goods through dealer networks.",
+        "good_skills": "retail stockists, dealer schemes, primary sales, channel growth",
+        "good_exp": "Managed 48 FMCG retail stockists and seasonal dealer schemes across Gujarat.",
+        "wrong_title": "Inside Sales Manager",
+        "wrong_summary": "Area Sales Manager focused on enterprise SaaS software subscriptions.",
+        "wrong_skills": "cloud CRM, outbound demos, SaaS renewals, enterprise proposals",
+        "wrong_exp": "Closed annual B2B cloud software licenses and managed inside sales SDRs for tech accounts.",
+    },
+    "U02": {
+        "title": "Finance Manager",
+        "city": "Pune",
+        "exp_range": (6.2, 9.5),
+        "ctc_range": (12.5, 15.8),
+        "notice_max": 30,
+        "good_summary": "Finance Manager leading financial close and statutory compliance in financial services.",
+        "good_skills": "financial close, tax filings, external audits, NBFC compliance",
+        "good_exp": "Owned month-end financial close, quarterly tax filings, and external audits for a BFSI lender.",
+        "wrong_title": "Finance Manager",
+        "wrong_summary": "Finance Manager specializing in real-estate project budgeting and site billing.",
+        "wrong_skills": "construction billing, site cashflow, RERA docs, contractor invoices",
+        "wrong_exp": "Reviewed civil contractor invoices, land lease schedules, and construction project costings.",
+    },
+    "U03": {
+        "title": "HR Business Partner",
+        "city": "Bengaluru",
+        "exp_range": (5.2, 8.5),
+        "ctc_range": (10.5, 13.8),
+        "notice_max": 60,
+        "good_summary": "HR Business Partner partnering with engineering teams on culture and compliance.",
+        "good_skills": "employee relations, onboarding, statutory compliance, policy rollouts",
+        "good_exp": "Led employee relations, tech onboarding, and labor law compliance for a 300-person software product org.",
+        "wrong_title": "HR Business Partner",
+        "wrong_summary": "HR Business Partner supporting factory shift labor and union settlements.",
+        "wrong_skills": "canteen ops, shift rosters, factory welfare, contract labor billing",
+        "wrong_exp": "Managed blue-collar shift attendance, canteen vendors, and plant safety committees.",
+    },
+    "U04": {
+        "title": "IT Support Engineer",
+        "city": "Chennai",
+        "exp_range": (3.2, 5.8),
+        "ctc_range": (6.2, 8.8),
+        "notice_max": 30,
+        "good_summary": "IT Support Engineer running workplace endpoint and cloud identity support.",
+        "good_skills": "laptop support, cloud access, identity administration, SSO, endpoint ops",
+        "good_exp": "Resolved laptop hardware/OS tickets, provisioned cloud access, and managed SSO identity issues for SaaS staff.",
+        "wrong_title": "IT Support Engineer",
+        "wrong_summary": "IT Support Engineer maintaining industrial PLC controllers and warehouse scanners.",
+        "wrong_skills": "PLC wiring, barcode printers, CCTV NVR, floor cabling",
+        "wrong_exp": "Installed CCTV cameras, pulled CAT6 floor cabling, and repaired conveyor barcode printers.",
+    },
+    "U05": {
+        "title": "Supply Chain Manager",
+        "city": "Hyderabad",
+        "exp_range": (6.2, 9.0),
+        "ctc_range": (13.5, 16.8),
+        "notice_max": 45,
+        "good_summary": "Supply Chain Manager optimizing retail replenishment and carrier schedules.",
+        "good_skills": "inventory planning, vendor contracts, freight scheduling, retail distribution",
+        "good_exp": "Owned store inventory planning, annual vendor contracts, and multi-lane freight scheduling for retail hubs.",
+        "wrong_title": "Supply Chain Manager",
+        "wrong_summary": "Supply Chain Manager sourcing clinical lab reagents for research hospitals.",
+        "wrong_skills": "cold-chain pharma, lab reagents, clinical kits, hospital tenders",
+        "wrong_exp": "Procured cryogenic lab reagents and scheduled clinical trial sample kits across diagnostic centers.",
+    },
+}
+
+
+def generate_holdout_v3_dataset(
+    db_path: str | Path | None = None,
+    compute_embeddings: bool = True,
+) -> Dict[str, object]:
+    """Generate v3 test set (seed 7703) where flags are UNCORRELATED with relevance.
+
+    Per brief:
+      - 6 GOOD candidates: 3 clean (0 flags) + 3 with soft-margin flag (notice +15d, CTC +7%, or reloc).
+      - 6 NEAR-MISS candidates: ALL 6 have ZERO flags (within every constraint!), just wrong domain/function.
+      - Plus 140 background noise CVs (total = 200 CVs).
+    """
+    rng = random.Random(7703)
+    target_db = Path(db_path) if db_path is not None else (ROOT / "data" / "holdout_v3.db")
+    briefs = json.loads((ROOT / "data" / "briefs_holdout_v3.json").read_text(encoding="utf-8"))
+
+    candidates: List[Dict[str, object]] = []
+    ground_truth: Dict[str, Dict[str, object]] = {}
+    counter = 0
+
+    def next_id() -> str:
+        nonlocal counter
+        counter += 1
+        return f"HV3-{counter:04d}"
+
+    for brief in briefs:
+        bid = brief["id"]
+        prof = HOLDOUT_V3_PROFILES[bid]
+        lo_e, hi_e = prof["exp_range"]  # type: ignore[misc]
+        lo_c, hi_c = prof["ctc_range"]  # type: ignore[misc]
+        nmax = int(prof["notice_max"])  # type: ignore[arg-type]
+        city = str(prof["city"])
+        title = str(prof["title"])
+
+        good_ids: List[str] = []
+        near_miss_ids: List[str] = []
+        planted_flags: Dict[str, List[str]] = {}
+
+        # 6 GOOD candidates: 3 clean + 3 carrying soft-margin flags
+        flag_kinds = [None, None, None, "notice", "ctc", "reloc"]
+        for fk in flag_kinds:
+            cid = next_id()
+            exp = round(rng.uniform(lo_e, hi_e), 1)
+            ctc = round(hi_c * 1.08, 1) if fk == "ctc" else round(rng.uniform(lo_c, hi_c), 1)
+            notice = nmax + 15 if fk == "notice" else max(0, min(nmax, rng.choice([15, 30, nmax])))
+            cand_city = rng.choice([c for c in CITIES if c.lower() != city.lower()]) if fk == "reloc" else city
+            cv_lines = [
+                {"line_no": 1, "section": "summary", "text": str(prof["good_summary"])},
+                {"line_no": 2, "section": "skills", "text": f"Key skills: {prof['good_skills']}."},
+                {"line_no": 3, "section": "experience", "text": f"{title} at {rng.choice(COMPANIES)} (Jan 2022 - Present): {prof['good_exp']}"},
+                {"line_no": 4, "section": "experience", "text": f"Senior Executive at {rng.choice(COMPANIES)} (Jan 2019 - Dec 2021): Consistently met quarterly operational KPIs."},
+                {"line_no": 5, "section": "education", "text": f"Bachelor's Degree, Demo University ({rng.randint(2012, 2020)})."},
+            ]
+            candidates.append({
+                "id": cid,
+                "synthetic_name": _make_name(rng),
+                "city": cand_city,
+                "willing_to_relocate": 1 if fk == "reloc" else 0,
+                "current_ctc_lpa": round(max(2.0, ctc * 0.85), 1),
+                "expected_ctc_lpa": ctc,
+                "notice_days": notice,
+                "total_exp_years": exp,
+                "current_title": title,
+                "skills": [s.strip() for s in str(prof["good_skills"]).split(",")],
+                "cv_lines": cv_lines,
+                "cv_text": "\n".join(ln["text"] for ln in cv_lines),
+            })
+            good_ids.append(cid)
+            if fk is not None:
+                planted_flags[cid] = [{"notice": "Notice mismatch", "ctc": "CTC out of band", "reloc": "Location"}[fk]]
+
+        # 6 WRONG-DOMAIN NEAR-MISS candidates: ALL clean (0 flags, right city/CTC/notice/exp!)
+        for _ in range(6):
+            cid = next_id()
+            exp = round(rng.uniform(lo_e, hi_e), 1)
+            ctc = round(rng.uniform(lo_c, hi_c), 1)
+            notice = max(0, min(nmax, rng.choice([0, 15, nmax])))
+            w_title = str(prof["wrong_title"])
+            cv_lines = [
+                {"line_no": 1, "section": "summary", "text": str(prof["wrong_summary"])},
+                {"line_no": 2, "section": "skills", "text": f"Key skills: {prof['wrong_skills']}."},
+                {"line_no": 3, "section": "experience", "text": f"{w_title} at {rng.choice(COMPANIES)} (Jan 2022 - Present): {prof['wrong_exp']}"},
+                {"line_no": 4, "section": "experience", "text": f"Associate at {rng.choice(COMPANIES)} (Jan 2019 - Dec 2021): Delivered annual targets on schedule."},
+                {"line_no": 5, "section": "education", "text": f"Bachelor's Degree, Demo University ({rng.randint(2012, 2020)})."},
+            ]
+            candidates.append({
+                "id": cid,
+                "synthetic_name": _make_name(rng),
+                "city": city,
+                "willing_to_relocate": 0,
+                "current_ctc_lpa": round(max(2.0, ctc * 0.85), 1),
+                "expected_ctc_lpa": ctc,
+                "notice_days": notice,
+                "total_exp_years": exp,
+                "current_title": w_title,
+                "skills": [s.strip() for s in str(prof["wrong_skills"]).split(",")],
+                "cv_lines": cv_lines,
+                "cv_text": "\n".join(ln["text"] for ln in cv_lines),
+            })
+            near_miss_ids.append(cid)
+
+        ground_truth[bid] = {
+            "good_ids": good_ids,
+            "near_miss_ids": near_miss_ids,
+            "planted_flags": planted_flags,
+        }
+
+    # 140 background noise CVs (total = 200)
+    families = list(ROLE_TEMPLATES.keys())
+    while len(candidates) < 200:
+        cid = next_id()
+        fam = rng.choice(families)
+        tpl = ROLE_TEMPLATES[fam]
+        chosen_skills = rng.sample(tpl["skills"], k=min(len(tpl["skills"]), rng.randint(2, 3)))
+        rec = _make_candidate_record(
+            cid, rng, fam, rng.choice(tpl["titles"]),
+            rng.choice(["FMCG", "Pharma", "Manufacturing", "Logistics", "IT / Software", "Retail", "BFSI", "Healthcare"]),
+            rng.choice(CITIES),
+            willing_to_relocate=(rng.random() < 0.25),
+            current_ctc=round(rng.uniform(4.0, 16.0), 1),
+            expected_ctc=round(rng.uniform(5.0, 20.0), 1),
+            notice_days=rng.choice([0, 15, 30, 45, 60, 90]),
+            total_exp=round(rng.uniform(1.5, 10.5), 1),
+            skills=chosen_skills, exp_skills=chosen_skills,
+        )
+        candidates.append(rec)
+
+    embedded_count = _embed_and_write_candidates(candidates, db_path=target_db, compute_embeddings=compute_embeddings)
+    gt_path = ROOT / "data" / "ground_truth_holdout_v3.json"
+    gt_payload = {
+        "seed": 7703,
+        "total_candidates": len(candidates),
+        "embedded_count": embedded_count,
+        "briefs": ground_truth,
+    }
+    gt_path.write_text(json.dumps(gt_payload, indent=2), encoding="utf-8")
+    return gt_payload
+
+
 if __name__ == "__main__":
     s1 = generate_dataset()
     print(f"Generated {s1['total_candidates']} CVs ({s1['embedded_count']} embedded) -> data/prototype.db")
     s2 = generate_holdout_v2_dataset()
     print(f"Generated {s2['total_candidates']} holdout-v2 CVs ({s2['embedded_count']} embedded) -> data/holdout_v2.db")
+    s3 = generate_holdout_v3_dataset()
+    print(f"Generated {s3['total_candidates']} holdout-v3 CVs ({s3['embedded_count']} embedded) -> data/holdout_v3.db")

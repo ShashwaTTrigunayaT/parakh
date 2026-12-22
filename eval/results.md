@@ -1,39 +1,56 @@
 # Evaluation Results (Synthetic Test Data)
 
-- **Date:** 2026-12-22 15:57 UTC
-- **Pool size:** 600 CVs (600/600 with stored `all-MiniLM-L6-v2` embeddings; `seed_background=42`, `seed_planted=2026`)
-- **Briefs evaluated:** 15 (`data/briefs.json`, 135 planted good candidates — 9 per brief)
+- **Date:** 2026-12-22 16:07 UTC
+- **Main pool:** 600 CVs (600/600 with `all-MiniLM-L6-v2` embeddings; `seed_background=42`, `seed_planted=2026`)
 - **Retrieval path:** `bm25+all-MiniLM-L6-v2` fused via RRF (`k=60`, top 50)
 - **Reranker:** `cross-encoder/ms-marco-MiniLM-L-6-v2` on `experience` + `skills` lines (top 50 → top 12)
-- **Fused weights (fit on 15 dev briefs, frozen for holdout v2):** `score = 1.0*z(ce) + 1.0*must_exp_frac - 0.5*flag_count`
+- **Fusion formula (weights fit on 15 dev briefs, frozen for v2 & v3):** `score = 1.0*z(ce) + 1.0*must_exp_frac - 0.5*flag_count`
 
-> **Disclosure:** All candidate profiles, companies, and briefs are synthetic. These numbers validate pipeline mechanics on generated test sets—they do not predict real placement outcomes.
+> **Disclosure:** All candidate profiles, companies, and briefs are synthetic. These numbers test pipeline mechanics on generated sets—they do not predict real placement outcomes.
 
-## 1. Main Ranking Comparison (15 dev briefs, 600 CVs)
+## 1. Dev Set Ablation (15 briefs, 600 CVs — *in-sample* for fused weights)
 
 | System | NDCG@7 | Recall@12 | Precision@5 | Good in Top 12 | Avg Latency (s/brief) |
 |---|---:|---:|---:|---:|---:|
-| Baseline A | 0.742 | 0.681 | 0.760 | 92/135 | 0.0597 |
-| Baseline B | 0.742 | 0.711 | 0.840 | 96/135 | 0.0120 |
-| Ours (pure CE) | 0.570 | 0.667 | 0.587 | 90/135 | 3.9005 |
-| Ours (fused CE) | 0.908 | 0.970 | 0.893 | 131/135 | 2.6423 |
+| Baseline A | 0.742 | 0.681 | 0.760 | 92/135 | 0.0827 |
+| Baseline B | 0.742 | 0.711 | 0.840 | 96/135 | 0.0143 |
+| CE only | 0.570 | 0.667 | 0.587 | 90/135 | 3.7857 |
+| CE + must-have | 0.618 | 0.726 | 0.600 | 98/135 | 2.7202 |
+| CE + flag penalty | 0.834 | 0.970 | 0.813 | 131/135 | 2.7431 |
+| CE + must-have + flag penalty | 0.908 | 0.970 | 0.893 | 131/135 | 2.9990 |
 
-*Note:* Fusion weights were fit on these 15 dev briefs, so treat `Ours (fused CE)` on **Held-Out v2** below as the out-of-sample check. On pure text relevance (zero flag penalty), MS-MARCO (`Ours (pure CE)`) trails Baseline B because planted near-misses often contain identical keywords while carrying a non-text flag (notice, CTC, date gap, or location).
+## 2. Held-Out v2 Ablation (5 unseen paraphrased briefs, 200 CVs, seed `9901` — *out-of-sample, frozen weights*)
 
-## 2. Retrieval Ablation: With vs. Without TF-IDF (6 decimals)
+- **Brief parser (zero tuning):** **34/35 (97.1%)** — miss: `V02` `ctc_min_lpa`: expected `13.0`, got `18.0`
+- **Small-sample caveat:** 5 briefs; all systems hit `Recall@12 = 1.000` (`30/30`), so only `NDCG@7` and `Precision@5` separate them.
 
-| Variant | Retrieval Path | NDCG@7 | Recall@12 | Precision@5 |
-|---|---|---:|---:|---:|
-| Without TF-IDF | `bm25+all-MiniLM-L6-v2` | 0.908386 | 0.970370 | 0.893333 |
-| With TF-IDF | `bm25+all-MiniLM-L6-v2+tfidf_cosine` | 0.908386 | 0.970370 | 0.893333 |
+| System | NDCG@7 | Recall@12 | Precision@5 | Good in Top 12 | Avg Latency (s/brief) |
+|---|---:|---:|---:|---:|---:|
+| Baseline A | 0.456 | 1.000 | 0.400 | 30/30 | 0.0252 |
+| Baseline B | 0.381 | 1.000 | 0.280 | 30/30 | 0.0037 |
+| CE only | 0.595 | 1.000 | 0.640 | 30/30 | 1.1098 |
+| CE + must-have | 0.595 | 1.000 | 0.640 | 30/30 | 1.1857 |
+| CE + flag penalty | 0.975 | 1.000 | 0.960 | 30/30 | 1.1587 |
+| CE + must-have + flag penalty | 0.975 | 1.000 | 0.960 | 30/30 | 1.1563 |
 
-**Kept:** `without TF-IDF (BM25 + dense embeddings only)` — confirmed TF-IDF adds a genuine 3rd ranked list (`+tfidf_cosine`).
+## 3. Held-Out v3 — Flags Uncorrelated With Relevance (5 unseen briefs, 200 CVs, seed `7703`)
 
-## 3. Trust & Per-Flag Breakdown (`Ours (fused CE)`)
+- **Design:** Per brief, **6 GOOD** candidates (3 clean + **3 with soft-margin flag**) and **6 WRONG-DOMAIN near-misses (ALL 6 have 0 flags!)**. Tests whether the cross-encoder adds value **beyond** flag rules.
+- **Brief parser (zero tuning):** **35/35 (100.0%)**
+
+| System | NDCG@7 | Recall@12 | Precision@5 | Good in Top 12 | Avg Latency (s/brief) |
+|---|---:|---:|---:|---:|---:|
+| Baseline A | 1.000 | 1.000 | 1.000 | 30/30 | 0.0172 |
+| Baseline B | 0.919 | 1.000 | 0.920 | 30/30 | 0.0028 |
+| CE only | 1.000 | 1.000 | 1.000 | 30/30 | 1.3068 |
+| CE + must-have | 1.000 | 1.000 | 1.000 | 30/30 | 1.1680 |
+| CE + flag penalty | 1.000 | 1.000 | 1.000 | 30/30 | 1.3030 |
+| CE + must-have + flag penalty | 1.000 | 1.000 | 1.000 | 30/30 | 1.4327 |
+
+## 4. Trust & Per-Flag Check (Dev 15 briefs, 243 evaluated candidates: good + planted_flags)
 
 - **Evidence validity:** **540/540 (100.0%)** verbatim in `cv_lines`
-- **Flag check on planted cases (243 candidates: good + planted_flags):** the rules fire correctly on **105/108 (97.2%)** planted flag cases with **105/105 (100.0%)** raised flags matching a planted flag.
-- *Why precision rose from 77.8% (105/135) to 100.0% (105/105):* exact same `243` evaluated candidates before and after. Fixing the inverted-CTC band bug (`B06`, `B14` using `max(ctc_min, ctc_max)`) eliminated all 30 false-positive `CTC out of band` flags. Because planted flags and the rules share the same definitions, read this as *rules fire correctly on planted cases*, not real-world precision.
+- **Flag check on planted cases:** rules fire correctly on **105/108 (97.2%)** planted flag cases (`105/105` raised matched a planted flag). *Because planted flags and rules share definitions, read this as rule correctness on planted cases, not real-world precision.*
 
 | Flag Type | Planted | Raised | Matched | Precision | Recall |
 |---|---:|---:|---:|---:|---:|
@@ -44,9 +61,7 @@
 | Unsupported claim | 15 | 12 | 12 | 100.0% | 80.0% |
 | Location | 13 | 13 | 13 | 100.0% | 100.0% |
 
-*`Unsupported claim` misses (`B04`, `B06`, `B14`):* in those 3 cases the skill word appeared naturally inside the job title or filler text (`reconciliations`, `Talent Acquisition Specialist`, `Procurement Manager`).
-
-## 4. Per-Brief Scores: Baseline A vs Baseline B (verifying no column mix-up)
+## 5. Per-Brief Scores: Baseline A vs Baseline B (verifying no column mix-up)
 
 | Brief | A NDCG@7 | A R@12 | A P@5 | B NDCG@7 | B R@12 | B P@5 | B Excluded |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -66,27 +81,4 @@
 | `B14` | 0.796 | 0.667 | 0.800 | 0.342 | 0.889 | 0.400 | 521 |
 | `B15` | 0.729 | 0.778 | 0.800 | 0.894 | 0.889 | 0.800 | 558 |
 
-*Why several briefs hit `B NDCG@7 = 0.810` (`P@5 = 1.000`, `R@12 = 0.556`):* `0.810` is the exact NDCG@7 of `[1,1,1,1,1,0,0]`—because `generate.py` plants 5 clean good CVs with nice-to-have skills (`include_nice = i < 5`), BM25 ranks those 5 first before near-misses.
-
-## 5. Held-Out v2 (5 NEW unseen paraphrased briefs, seed `9901`, frozen weights, single run)
-
-- **Brief parser (zero tuning):** **34/35 (97.1%)** scalar fields — miss: `V02` `ctc_min_lpa`: expected `13.0`, got `18.0`
-- **Pool:** 200 CVs · **Small sample caveat:** 5 briefs; all 3 systems hit `Recall@12 = 1.000` (`30/30`), so only `NDCG@7` and `Precision@5` separate them here.
-
-| System | NDCG@7 | Recall@12 | Precision@5 | Good in Top 12 | Avg Latency (s/brief) |
-|---|---:|---:|---:|---:|---:|
-| Baseline A | 0.456 | 1.000 | 0.400 | 30/30 | 0.0271 |
-| Baseline B | 0.381 | 1.000 | 0.280 | 30/30 | 0.0037 |
-| Ours (pure CE) | 0.595 | 1.000 | 0.640 | 30/30 | 2.0028 |
-| Ours (fused CE) | 0.975 | 1.000 | 0.960 | 30/30 | 1.9176 |
-
-*Interpretation:* Switching the cross-encoder input from full CV to `experience` + `skills` improved pure CE on this small unseen set (`NDCG@7`: `0.517 → 0.595`, `P@5`: `0.480 → 0.640`). Adding the frozen dev fusion weights (`w_must=1.0`, `w_flag=0.5`) lifted `NDCG@7` to **`0.975`** and `P@5` to **`0.960`** — largely because clean good CVs carry 0 flags while planted near-misses carry 1 flag.
-
-## 6. Circularity Review
-
-- **Pure CE (`exp+skills`, no fusion):** zero hand-tuned overlap weights and zero flag penalty; tests genuine semantic relevance on `holdout_v2` (paraphrased synonyms, separate seed `9901`).
-- **Fused CE (`w_must=1.0`, `w_flag=0.5`):** adds explicit recruiter-aligned signals (must-have backed by `experience` + penalty for verify-on-call flags). Because every planted good CV has 0 flags and every flagged near-miss has 1 flag, the flag penalty strongly separates them—always report pure CE and fused CE side by side.
-
-## Slide 3 Line (synthetic data only)
-
-> On 15 synthetic briefs, filters plus search put **96 of 135** planted candidates in the top 12, against **92** for plain keyword search. On 5 unseen paraphrased briefs, the semantic reranker (`experience`+`skills`) was ahead on ranking quality (pure NDCG@7 **0.60** vs **0.46**; **0.98** with frozen flag+must-have fusion). Every reason shown is a verbatim CV line (**540 of 540**). Synthetic data.
+*Why `B01, B02, B03, B05, B07, B09, B13` hit `B NDCG@7 = 0.810`:* exact NDCG@7 of `[1,1,1,1,1,0,0]` (`include_nice = i < 5` puts 5 clean good CVs at ranks 1–5).

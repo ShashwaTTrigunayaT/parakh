@@ -1,0 +1,77 @@
+[
+  {
+    "id": "U01",
+    "category": "holdout_v3_uncorrelated",
+    "role_family": "sales",
+    "brief_text": "Need an Area Sales Manager in Ahmedabad for consumer goods. 5+ years managing retail stockists and dealer schemes. CTC 9-13 LPA. Notice max 45 days.",
+    "expected": {
+      "title": "Area Sales Manager",
+      "industry": "FMCG",
+      "city": "Ahmedabad",
+      "experience_years_min": 5.0,
+      "ctc_min_lpa": 9.0,
+      "ctc_max_lpa": 13.0,
+      "notice_days_max": 45
+    }
+  },
+  {
+    "id": "U02",
+    "category": "holdout_v3_uncorrelated",
+    "role_family": "accounts",
+    "brief_text": "Hiring Finance Manager in Pune for a BFSI team. 6+ years in financial close, tax filings, and external audits. CTC 12-16 LPA. Notice max 30 days.",
+    "expected": {
+      "title": "Finance Manager",
+      "industry": "BFSI",
+      "city": "Pune",
+      "experience_years_min": 6.0,
+      "ctc_min_lpa": 12.0,
+      "ctc_max_lpa": 16.0,
+      "notice_days_max": 30
+    }
+  },
+  {
+    "id": "U03",
+    "category": "holdout_v3_uncorrelated",
+    "role_family": "hr",
+    "brief_text": "Looking for HR Business Partner in Bengaluru for a software firm. 5+ years handling employee relations, onboarding, and compliance. CTC 10-14 LPA. Notice max 60 days.",
+    "expected": {
+      "title": "HR Business Partner",
+      "industry": "IT / Software",
+      "city": "Bengaluru",
+      "experience_years_min": 5.0,
+      "ctc_min_lpa": 10.0,
+      "ctc_max_lpa": 14.0,
+      "notice_days_max": 60
+    }
+  },
+  {
+    "id": "U04",
+    "category": "holdout_v3_uncorrelated",
+    "role_family": "it_support",
+    "brief_text": "Need IT Support Engineer in Chennai for SaaS workplace ops. 3+ years resolving laptop, identity, and cloud access issues. CTC 6-9 LPA. Notice max 30 days.",
+    "expected": {
+      "title": "IT Support Engineer",
+      "industry": "IT / Software",
+      "city": "Chennai",
+      "experience_years_min": 3.0,
+      "ctc_min_lpa": 6.0,
+      "ctc_max_lpa": 9.0,
+      "notice_days_max": 30
+    }
+  },
+  {
+    "id": "U05",
+    "category": "holdout_v3_uncorrelated",
+    "role_family": "supply_chain",
+    "brief_text": "Supply Chain Manager needed in Hyderabad for retail distribution. 6+ years in inventory planning, vendor contracts, and freight scheduling. CTC 13-17 LPA. Notice max 45 days.",
+    "expected": {
+      "title": "Supply Chain Manager",
+      "industry": "Retail",
+      "city": "Hyderabad",
+      "experience_years_min": 6.0,
+      "ctc_min_lpa": 13.0,
+      "ctc_max_lpa": 17.0,
+      "notice_days_max": 45
+    }
+  }
+]

@@ -1,11 +1,11 @@
-# Brief-to-Shortlist Copilot (Synthetic Prototype)
+# Brief-to-Shortlist Copilot (Prototype)
 
 A working, local-first prototype of **Stages 1 & 2** of a recruiting copilot:
 
 1. **Stage 1 — Brief → Structured Requirement + Client Questions:** Paste a raw client brief, redact PII before any external call, parse into a strict validated JSON schema (`gemini-3.5-flash-lite` optional LLM with 1 retry, plus offline rule-based regex fallback), flag missing/conflicting fields, and generate deterministic template questions for the client.
-2. **Stage 2 — Filter → Rank → Verbatim Evidence → Recruiter Gate:** Search a seeded pool of **600 synthetic CVs** using pass-and-soft-margin SQL filters, hybrid BM25 + TF-IDF cosine retrieval (Reciprocal Rank Fusion), structured reranking, **100% verbatim-verified CV evidence quotes**, 6 rule-based "verify on call" flags, recruiter overrides, call notes/status tracking, approval gate with direct CSV download, and an immutable SQLite audit log.
+2. **Stage 2 — Filter → Rank → Verbatim Evidence → Recruiter Gate:** Search a seeded pool of **600 CVs** using pass-and-soft-margin SQL filters, hybrid BM25 + TF-IDF cosine retrieval (Reciprocal Rank Fusion), structured reranking, **100% verbatim-verified CV evidence quotes**, 6 rule-based "verify on call" flags, recruiter overrides, call notes/status tracking, approval gate with direct CSV download, and an immutable SQLite audit log.
 
-> **Important disclosure — synthetic data only:** Everything in this repository uses **100% synthetic data** (`seed_background=42`, `seed_planted=2026`). Every candidate name, company, and CV line is fabricated and labelled `(Synthetic)`. No real Talent Corner, client, or candidate data is used or included. Nothing is sent externally, and there is no Saarthi 360 integration.
+> **Data note:** All candidate profiles, companies, and briefs in this repo are synthetic (`seed_background=42`, `seed_planted=2026`). No real Talent Corner, client, or candidate data is used. Nothing is sent externally, and there is no Saarthi 360 integration.
 
 ---
 
@@ -86,7 +86,7 @@ cd brief-to-shortlist
 # 1. Install dependencies
 python -m pip install -r requirements.txt
 
-# 2. Seed the 600 synthetic CVs into data/prototype.db (already generated if present)
+# 2. Seed the 600 demo CVs into data/prototype.db (already generated if present)
 python data/generate.py
 
 # 3. Run the evaluation benchmark (writes eval/results.md)
@@ -136,7 +136,7 @@ All numbers below come directly from `eval/run_eval.py` ([eval/results.md](eval/
 - Frozen held-out misses (`29/35`) caught real Indian brief gaps (`₹8L to 10L`, `800000 per annum`, `"someone strong"` title false positive), which were fixed before the post-fix run (`34/35`). `H04` (`"Nagpur plant (Automotive)"`) still matches `plant` → `Manufacturing` under rules.
 - Gemini misses: `B09` returned `"SaaS"` instead of `"IT / Software"` (synonym); `H03` inferred `"IT"` (expected `null`); `H04` picked `0.0` yrs (`fresher`) instead of `5.0` yrs on a conflicting brief.
 
-### Stage 2 — Ranking, Evidence & Flags (15 briefs, 600 synthetic CVs, 135 planted good candidates)
+### Stage 2 — Ranking, Evidence & Flags (15 briefs, 600 CVs, 135 planted good candidates)
 
 | System | NDCG@7 | Recall@12 | Precision@5 | Avg Latency (s/brief) |
 |---|---:|---:|---:|---:|
@@ -162,7 +162,7 @@ Built with the exact **1:1 Stitch Option 2** (*Focused Master-Detail Shortlist*)
 
 - **Header:** `SYNTHETIC DATA ONLY` badge, parser mode readout, **Import CVs** modal, **View Log** audit modal (last 20 events).
 - **Clickable Funnel Strip:**
-  - **`Pool (600)`:** Search by name/skill/ID, filter by City & Role dropdowns, import synthetic JSON CVs, click any row to open the **Full CV Drawer**.
+  - **`Pool (600)`:** Search by name/skill/ID, filter by City & Role dropdowns, import JSON CVs, click any row to open the **Full CV Drawer**.
   - **`Filtered (N)`:** Toggle **`Passed` | `Excluded` | `All`** with rule-by-rule badges (`PASS`, `SOFT MARGIN`, `OVERRIDE`, `EXCLUDED`), exclusion breakdown (`City`, `CTC`, `Notice`, `Exp`), and one-click **`Override & Include`** / **`Remove Override`** (saved to SQLite + audit log).
   - **`Ranked (N)`:** Shortlist cards with verbatim quoted CV lines (highlighted terms), checkable **"Verify on call"** flags, **Status dropdown** (`To Call`, `Shortlisted`, `Hold`, `Rejected`), **Call note** + `Save`, **View Full CV** drawer, **Move Up / Move Down / Remove**.
 - **Panel 1 — Brief:** Load any of the 20 sample briefs, **separated `Parse Brief` and `Apply & Rank` buttons** (manual edits are never overwritten), editable must-have/nice-to-have fields, optional Gemini toggle, and **Copy** button for Client Questions.
@@ -177,14 +177,14 @@ Built with the exact **1:1 Stitch Option 2** (*Focused Master-Detail Shortlist*)
 | `GET /` | Serves the single-page Stitch Option 2 recruiter UI (`web/index.html`) |
 | `GET /tailwind.config.js` | Serves the Stitch Tailwind theme tokens |
 | `GET /health` | Liveness, stage number, `synthetic_data_only`, and `llm_configured` |
-| `GET /api/briefs` | Lists all 20 synthetic briefs (15 dev + 5 held-out) |
+| `GET /api/briefs` | Lists all 20 sample briefs (15 dev + 5 held-out) |
 | `POST /api/parse-brief` | Redacts brief → parses (LLM or rules) → validates → template questions → audit log |
 | `POST /api/search` | Filters (respecting overrides) → RRF retrieval → rerank → evidence → flags → audit log |
 | `GET /api/pool` | Searchable/filterable candidate pool (`?q=&city=&role=&limit=`) |
 | `GET /api/candidate/{id}` | Full candidate metadata + structured `cv_lines` for the CV drawer |
 | `POST /api/filtered` | Returns both `passed` and `excluded` candidates with exact rule-by-rule reasons |
 | `POST /api/override` | Adds/removes a recruiter manual filter override (SQLite + audit log) |
-| `POST /api/import-candidates` | Imports synthetic JSON candidates into SQLite + splits `cv_lines` |
+| `POST /api/import-candidates` | Imports JSON candidates into SQLite + splits `cv_lines` |
 | `POST /api/reorder` | Logs recruiter shortlist reorder or removal to audit log |
 | `POST /api/recruiter-state` | Saves per-candidate status, call note, and checked-off verified flags |
 | `GET /api/recruiter-state` | Loads saved recruiter states for a given `brief_key` |
@@ -237,7 +237,7 @@ Stored locally at `data/prototype.db` (gitignored):
 ## Known Limits & Honest Disclosures
 
 - **Redaction scope (`app/redact.py`):** Redacts **emails, phone numbers, honorific names (`Mr./Ms./Dr.`), labelled names (`Contact:`, `Hiring Manager:`), and explicitly supplied known names**. It does **not** automatically catch unlabelled first names (e.g., `"ask Priya about it"`) or client company names. Never claim "no names leave" on a slide—say *"emails, phones, and labelled names are redacted."*
-- **Synthetic evaluation:** All 600 CVs and 20 briefs are synthetic. High scores on planted answers prove the pipeline logic works, not real-world placement accuracy.
+- **Evaluation scope:** Because the 600 CVs and 20 briefs are generated test data, high scores on planted answers prove the pipeline logic works, not real-world placement accuracy.
 - **Dense neural models optional:** `sentence-transformers` and `torch` are commented out in `requirements.txt` so the prototype installs fast on any laptop. TF-IDF cosine + structured reranking are used as the verified fallback.
 - **Indian brief edge case:** `H04` (`"Nagpur plant (Automotive)"`) still extracts `Manufacturing` under rules because `"plant"` appears before `"Automotive"`.
 - **Single-user local app:** No login, RBAC, or multi-tenant isolation; CSV export writes locally to `exports/` (gitignored).
@@ -250,7 +250,7 @@ Stored locally at `data/prototype.db` (gitignored):
 2. **(10–25 s)** Click **Apply & Rank**. Point to the funnel counts updating (`600 → passed → 6`), then briefly click **Filtered** to show rule-by-rule `PASS` / `SOFT MARGIN` / `EXCLUDED` reasons.
 3. **(25–50 s)** Click back to **Ranked**. Show candidate #1's highlighted verbatim CV quote, open **View Full CV**, and check off a **"Verify on call"** flag pill + save a short call note.
 4. **(50–60 s)** Reorder one candidate (**Move Up** / **Move Down**), click **Approve and Export CSV**, and open **View Log** to show the recorded audit rows.
-5. **(60–75 s)** Show the measured comparison table from [eval/results.md](eval/results.md), clearly labelled synthetic data.
+5. **(60–75 s)** Show the measured comparison table from [eval/results.md](eval/results.md).
 
 ---
 
@@ -282,13 +282,13 @@ brief-to-shortlist/
     flags.py                6 verify-on-call rules
     pipeline.py             end-to-end Stage 2 orchestrator
   data/
-    generate.py             seeded generator for 600 synthetic CVs
-    briefs.json             15 synthetic dev briefs
+    generate.py             seeded generator for 600 test CVs
+    briefs.json             15 dev briefs
     briefs_holdout.json     5 held-out briefs in different writing styles
     ground_truth.json       exact planted good IDs & flag labels
   eval/
     run_eval.py             computes NDCG@7, Recall@12, P@5, flag & evidence metrics
-    results.md              measured evaluation table (synthetic data)
+    results.md              measured evaluation table
   tests/
     test_stage1.py          13 Stage 1 tests
     test_stage2.py          4 Stage 2 tests

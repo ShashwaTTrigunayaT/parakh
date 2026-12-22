@@ -187,7 +187,7 @@
         </header>
 
         <div id="shortlist-container" class="flex flex-col gap-gutter-lg">
-          <!-- Candidate cards rendered live from /api/search -->
+          <p class="font-body text-body-md text-light-on-surface-variant py-gutter-xl text-center">Pool ready (<strong class="text-light-on-surface">600 synthetic CVs</strong>). Click <strong>Parse Brief / Search</strong> to parse the brief, apply filters, and rank candidates with verbatim CV evidence.</p>
         </div>
       </section>
 
@@ -539,8 +539,9 @@
       if (e.target === modal) modal.hidden = true;
     });
 
-    // Auto-run default Sales Manager demo brief on load so first frame matches Stitch Option 2 1:1
-    runParseAndSearch();
+    // Keep the initial screen at Pool (600) -> Filtered (—) -> Ranked (—)
+    // so the demo starts cleanly before clicking "Parse Brief / Search".
+    document.getElementById("approve-export-btn").disabled = true;
   </script>
 </body>
 </html>

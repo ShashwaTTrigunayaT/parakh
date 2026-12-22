@@ -16,8 +16,10 @@ from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
 from .audit import get_recent_events, log_event
+from .embeddings import get_embedding_model
 from .parser import BriefRequirement, ParsedBriefResult, _load_dotenv_if_present, parse_brief
 from .pipeline import run_shortlist_pipeline
+from .rerank import get_cross_encoder
 from .retrieval import load_pool, passes_filters
 from .store import get_connection, init_db
 
@@ -33,6 +35,10 @@ HOLDOUT_PATH = ROOT / "data" / "briefs_holdout.json"
 async def lifespan(_: FastAPI):
     _load_dotenv_if_present()
     init_db()
+    # Pre-warm both local models at startup so the first user search hits steady-state latency.
+    if os.environ.get("BTS_SKIP_WARMUP") != "1":
+        get_embedding_model()
+        get_cross_encoder()
     yield
 
 

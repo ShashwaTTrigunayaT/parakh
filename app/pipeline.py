@@ -25,6 +25,10 @@ def run_shortlist_pipeline(
     include_tfidf: bool = False,
     force_tfidf_fallback: bool = False,
     force_rerank_fallback: bool = False,
+    w_ce: float = 1.0,
+    w_must: float = 1.0,
+    w_flag: float = 0.5,
+    use_exp_skills_only: bool = True,
 ) -> Dict[str, object]:
     """Run filters -> BM25+embeddings(+optional TF-IDF) RRF -> rerank -> verbatim evidence -> flags."""
     t0 = time.perf_counter()
@@ -75,6 +79,10 @@ def run_shortlist_pipeline(
         raw_brief=raw_brief,
         top_k=top_k_final,
         force_fallback=force_rerank_fallback,
+        w_ce=w_ce,
+        w_must=w_must,
+        w_flag=w_flag,
+        use_exp_skills_only=use_exp_skills_only,
     )
 
     shortlist: List[Dict[str, object]] = []

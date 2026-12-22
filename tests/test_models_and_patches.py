@@ -94,8 +94,19 @@ def test_rerank_fallback_and_cross_encoder_when_installed():
     assert fb_mode == "deterministic_structured_fallback"
     assert fb_out[0][0] == "C1"
 
-    # If CrossEncoder is installed & cached, verify neural path too
+    # If CrossEncoder is installed & cached, verify both pure and fused neural paths
     if get_cross_encoder() is not None:
-        ce_out, ce_mode = rerank_candidates(fused, cands_by_id, lines_by_id, req, raw_brief="Sales Manager distributor management Pune", top_k=2)
-        assert ce_mode == "cross_encoder_ms_marco"
-        assert ce_out[0][0] == "C1"
+        ce_pure, ce_pure_mode = rerank_candidates(
+            fused, cands_by_id, lines_by_id, req,
+            raw_brief="Sales Manager distributor management Pune", top_k=2,
+            w_must=0.0, w_flag=0.0,
+        )
+        assert ce_pure_mode == "cross_encoder_ms_marco"
+        assert ce_pure[0][0] == "C1"
+
+        ce_fused, ce_fused_mode = rerank_candidates(
+            fused, cands_by_id, lines_by_id, req,
+            raw_brief="Sales Manager distributor management Pune", top_k=2,
+        )
+        assert ce_fused_mode == "cross_encoder_ms_marco_fused"
+        assert ce_fused[0][0] == "C1"

@@ -1,9 +1,12 @@
 """Rerank top-50 candidates down to top-12 (Section 3.4).
 
-Primary reranker: cross-encoder/ms-marco-MiniLM-L-6-v2 (cached once per process).
-Fallback when sentence-transformers/torch is unavailable or forced: deterministic
-structured reranker scoring title match, experience-backed must-haves, nice-to-haves,
-and flag count. Always returns (ranked_pairs, reranker_name) so the caller logs it.
+Primary reranker: cross-encoder/ms-marco-MiniLM-L-6-v2 fed `experience` + `skills`
+lines (avoids filler/education noise and 512-token truncation), cached once per process.
+Score fusion combines the z-normalized cross-encoder score with experience-backed
+must-have coverage and a soft-margin/flag penalty:
+    score = w_ce * z(ce_score) + w_must * must_exp_frac - w_flag * flag_count
+Default weights (1.0, 1.0, 0.5) were fit on the 15 dev briefs and validated once on
+unseen holdout_v2 without tuning. Deterministic fallback stays available if unavailable.
 """
 
 from __future__ import annotations
@@ -12,12 +15,18 @@ import logging
 import re
 from typing import Dict, List, Sequence, Tuple
 
+import numpy as np
+
 from .flags import compute_flags
 from .parser import BriefRequirement
 
 logger = logging.getLogger(__name__)
 
 CROSS_ENCODER_MODEL_ID = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+DEFAULT_W_CE = 1.0
+DEFAULT_W_MUST = 1.0
+DEFAULT_W_FLAG = 0.5
+
 _CROSS_ENCODER_INSTANCE = None
 _CROSS_ENCODER_LOAD_FAILED = False
 
@@ -49,6 +58,11 @@ def _term_in(term: str, text: str) -> bool:
     return bool(re.search(rf"\b{re.escape(tl)}\b", low)) or (len(tl) >= 3 and tl in low)
 
 
+def _exp_and_skills_text(lines: Sequence[Dict[str, object]], fallback_cv_text: str) -> str:
+    kept = [str(l["text"]) for l in lines if l.get("section") in ("experience", "skills")]
+    return "\n".join(kept) if kept else fallback_cv_text
+
+
 def rerank_candidates(
     fused_top: Sequence[Tuple[str, float]],
     candidates_by_id: Dict[str, Dict[str, object]],
@@ -57,6 +71,10 @@ def rerank_candidates(
     raw_brief: str = "",
     top_k: int = 12,
     force_fallback: bool = False,
+    w_ce: float = DEFAULT_W_CE,
+    w_must: float = DEFAULT_W_MUST,
+    w_flag: float = DEFAULT_W_FLAG,
+    use_exp_skills_only: bool = True,
 ) -> Tuple[List[Tuple[str, float]], str]:
     """Rerank top-50 candidates and return ([(cid, score), ...], reranker_mode)."""
     if not fused_top:
@@ -70,12 +88,39 @@ def rerank_candidates(
                     p for p in ([req.title, req.industry] + list(req.must_have) + list(req.nice_to_have)) if p
                 )
                 valid_ids = [cid for cid, _ in fused_top if cid in candidates_by_id]
-                pairs = [(query_text, str(candidates_by_id[cid]["cv_text"])) for cid in valid_ids]
-                scores = model.predict(pairs, show_progress_bar=False)
-                scored = [(valid_ids[i], float(scores[i])) for i in range(len(valid_ids))]
+                docs = [
+                    _exp_and_skills_text(lines_by_id.get(cid, []), str(candidates_by_id[cid]["cv_text"]))
+                    if use_exp_skills_only
+                    else str(candidates_by_id[cid]["cv_text"])
+                    for cid in valid_ids
+                ]
+                pairs = [(query_text, doc) for doc in docs]
+                raw_scores = np.asarray(model.predict(pairs, show_progress_bar=False), dtype=np.float32)
+                std = float(raw_scores.std())
+                z_scores = (raw_scores - float(raw_scores.mean())) / (std if std > 1e-6 else 1.0)
+
+                scored: List[Tuple[str, float]] = []
+                for i, cid in enumerate(valid_ids):
+                    cand = candidates_by_id[cid]
+                    lines = lines_by_id.get(cid, [])
+                    exp_text = " \n ".join(str(l["text"]) for l in lines if l.get("section") == "experience")
+                    must_frac = (
+                        sum(1 for m in req.must_have if _term_in(m, exp_text)) / len(req.must_have)
+                        if req.must_have
+                        else 0.0
+                    )
+                    flag_count = len(compute_flags(cand, lines, req))
+                    total = w_ce * float(z_scores[i]) + w_must * must_frac - w_flag * flag_count
+                    scored.append((cid, round(total, 4)))
+
                 scored.sort(key=lambda x: (-x[1], x[0]))
-                logger.info("Reranked %d -> %d via %s", len(valid_ids), min(top_k, len(scored)), CROSS_ENCODER_MODEL_ID)
-                return scored[:top_k], "cross_encoder_ms_marco"
+                mode = (
+                    "cross_encoder_ms_marco_fused"
+                    if (w_must > 0 or w_flag > 0)
+                    else "cross_encoder_ms_marco"
+                )
+                logger.info("Reranked %d -> %d via %s (exp_skills_only=%s)", len(valid_ids), min(top_k, len(scored)), mode, use_exp_skills_only)
+                return scored[:top_k], mode
             except Exception as exc:
                 logger.warning("Cross-encoder prediction failed (%s); falling back.", exc)
 

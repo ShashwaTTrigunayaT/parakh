@@ -57,20 +57,20 @@
       <div class="flex items-center gap-gutter-md">
         <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Search Funnel</span>
         <div class="flex items-center gap-gutter-sm">
-          <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant">
+          <button id="tab-pool-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant hover:border-light-primary transition-colors cursor-pointer">
             <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Pool</span>
             <span id="funnel-pool" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">(600)</span>
-          </div>
+          </button>
           <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
-          <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant">
+          <button id="tab-filtered-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant hover:border-light-primary transition-colors cursor-pointer">
             <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Filtered</span>
             <span id="funnel-filtered" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">(—)</span>
-          </div>
+          </button>
           <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
-          <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-secondary-container border border-light-secondary">
+          <button id="tab-ranked-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-secondary-container border border-light-secondary hover:opacity-90 transition-opacity cursor-pointer">
             <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-secondary-container">Ranked</span>
             <span id="funnel-ranked" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-secondary-container tabular-nums">(—)</span>
-          </div>
+          </button>
         </div>
       </div>
       <div class="flex items-center gap-gutter-sm">
@@ -485,6 +485,8 @@
       document.getElementById("funnel-filtered").textContent = `(${searchData.funnel.passed_filters})`;
       document.getElementById("funnel-ranked").textContent = `(${searchData.funnel.ranked})`;
       candidates = searchData.shortlist;
+      setActiveTab("ranked");
+      document.getElementById("panel-shortlist-title").textContent = "2. Shortlist — Verbatim CV Evidence";
       render();
       document.getElementById("brief-status-badge").textContent = `${searchData.latency_seconds}s`;
     }
@@ -537,6 +539,111 @@
     });
     modal.addEventListener("click", (e) => {
       if (e.target === modal) modal.hidden = true;
+    });
+
+    function setActiveTab(tab) {
+      const mapping = {
+        pool: document.getElementById("tab-pool-btn"),
+        filtered: document.getElementById("tab-filtered-btn"),
+        ranked: document.getElementById("tab-ranked-btn"),
+      };
+      Object.entries(mapping).forEach(([key, btn]) => {
+        if (!btn) return;
+        if (key === tab) {
+          btn.className = "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-secondary-container border border-light-secondary cursor-pointer";
+        } else {
+          btn.className = "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant hover:border-light-primary transition-colors cursor-pointer";
+        }
+      });
+    }
+
+    function renderCandidateTable(rows, subtitle) {
+      const container = document.getElementById("shortlist-container");
+      const titleEl = document.getElementById("panel-shortlist-title");
+      titleEl.textContent = subtitle;
+      if (!rows || rows.length === 0) {
+        container.innerHTML = `<p class="font-body text-body-md text-light-on-surface-variant py-gutter-xl text-center">No candidates to show.</p>`;
+        return;
+      }
+      container.innerHTML = `
+        <div class="overflow-x-auto max-h-[68vh] overflow-y-auto border border-light-outline-variant rounded-sm">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-light-surface-container border-b border-light-outline-variant">
+              <tr>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">ID</th>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Synthetic Name</th>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">Title</th>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant">City</th>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant text-right">Exp</th>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant text-right">CTC</th>
+                <th class="px-gutter-sm py-gutter-xs font-body text-label-sm text-light-on-surface-variant text-right">Notice</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              ${rows.map(c => `
+                <tr class="hover:bg-light-surface-container-low">
+                  <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface-variant tabular-nums">${escapeHtml(c.id)}</td>
+                  <td class="px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface">${escapeHtml(c.synthetic_name)}</td>
+                  <td class="px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface-variant">${escapeHtml(c.current_title)}</td>
+                  <td class="px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface-variant">${escapeHtml(c.city)}${c.willing_to_relocate ? " (reloc)" : ""}</td>
+                  <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface text-right tabular-nums">${c.total_exp_years}y</td>
+                  <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface text-right tabular-nums">${c.expected_ctc_lpa}</td>
+                  <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface text-right tabular-nums">${c.notice_days}d</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    document.getElementById("tab-pool-btn").addEventListener("click", async () => {
+      setActiveTab("pool");
+      const resp = await fetch("/api/pool?limit=600");
+      const data = await resp.json();
+      document.getElementById("funnel-pool").textContent = `(${data.total})`;
+      document.getElementById("visible-count").textContent = data.total;
+      renderCandidateTable(data.candidates, `Pool — All ${data.total} Synthetic CVs`);
+    });
+
+    document.getElementById("tab-filtered-btn").addEventListener("click", async () => {
+      setActiveTab("filtered");
+      if (!currentRequirement) {
+        await runParseAndSearch();
+        setActiveTab("filtered");
+      }
+      const resp = await fetch("/api/filtered", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requirement: currentRequirement,
+          raw_brief: document.getElementById("brief-textarea").value.trim(),
+        }),
+      });
+      const data = await resp.json();
+      document.getElementById("funnel-filtered").textContent = `(${data.passed_count})`;
+      document.getElementById("visible-count").textContent = data.passed_count;
+      const r = data.excluded_reasons;
+      renderCandidateTable(
+        data.candidates,
+        `Filtered — ${data.passed_count} Passed (${data.excluded_count} Excluded)`
+      );
+      const container = document.getElementById("shortlist-container");
+      container.insertAdjacentHTML(
+        "afterbegin",
+        `<div class="flex flex-wrap gap-gutter-xs">
+          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant font-body text-label-sm text-light-on-surface-variant">Excluded by City: <strong>${r.city}</strong></span>
+          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant font-body text-label-sm text-light-on-surface-variant">Excluded by CTC: <strong>${r.ctc}</strong></span>
+          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant font-body text-label-sm text-light-on-surface-variant">Excluded by Notice: <strong>${r.notice}</strong></span>
+          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant font-body text-label-sm text-light-on-surface-variant">Excluded by Exp: <strong>${r.experience}</strong></span>
+        </div>`
+      );
+    });
+
+    document.getElementById("tab-ranked-btn").addEventListener("click", () => {
+      setActiveTab("ranked");
+      document.getElementById("panel-shortlist-title").textContent = "2. Shortlist — Verbatim CV Evidence";
+      render();
     });
 
     // Keep the initial screen at Pool (600) -> Filtered (—) -> Ranked (—)

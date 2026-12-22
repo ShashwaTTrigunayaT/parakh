@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from .audit import get_recent_events, log_event
 from .parser import BriefRequirement, ParsedBriefResult, _load_dotenv_if_present, parse_brief
 from .pipeline import run_shortlist_pipeline
+from .retrieval import load_pool, passes_filters
 from .store import init_db
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -209,3 +210,59 @@ def api_approve(req: ApproveRequest) -> Dict[str, Any]:
 @app.get("/api/audit")
 def api_audit(limit: int = Query(default=20, ge=1, le=200)) -> Dict[str, List[Dict[str, Any]]]:
     return {"events": get_recent_events(limit=limit)}
+
+
+@app.get("/api/pool")
+def api_pool(limit: int = Query(default=600, ge=1, le=600)) -> Dict[str, Any]:
+    candidates, _ = load_pool()
+    slim = [
+        {
+            "id": c["id"],
+            "synthetic_name": c["synthetic_name"],
+            "current_title": c["current_title"],
+            "city": c["city"],
+            "willing_to_relocate": bool(c["willing_to_relocate"]),
+            "expected_ctc_lpa": c["expected_ctc_lpa"],
+            "notice_days": c["notice_days"],
+            "total_exp_years": c["total_exp_years"],
+            "skills": c["skills"],
+        }
+        for c in candidates[:limit]
+    ]
+    return {"total": len(candidates), "candidates": slim}
+
+
+@app.post("/api/filtered")
+def api_filtered(req: SearchRequest) -> Dict[str, Any]:
+    candidates, _ = load_pool()
+    passed = []
+    excluded_reasons = {"city": 0, "ctc": 0, "notice": 0, "experience": 0}
+    for c in candidates:
+        if passes_filters(c, req.requirement):
+            passed.append({
+                "id": c["id"],
+                "synthetic_name": c["synthetic_name"],
+                "current_title": c["current_title"],
+                "city": c["city"],
+                "willing_to_relocate": bool(c["willing_to_relocate"]),
+                "expected_ctc_lpa": c["expected_ctc_lpa"],
+                "notice_days": c["notice_days"],
+                "total_exp_years": c["total_exp_years"],
+            })
+        else:
+            if req.requirement.city is not None:
+                if str(c["city"]).strip().lower() != req.requirement.city.strip().lower() and not bool(c["willing_to_relocate"]):
+                    excluded_reasons["city"] += 1
+            if req.requirement.ctc_max_lpa is not None and float(c["expected_ctc_lpa"]) > 1.15 * float(req.requirement.ctc_max_lpa):
+                excluded_reasons["ctc"] += 1
+            if req.requirement.notice_days_max is not None and int(c["notice_days"]) > int(req.requirement.notice_days_max) + 30:
+                excluded_reasons["notice"] += 1
+            if req.requirement.experience_years_min is not None and float(c["total_exp_years"]) < float(req.requirement.experience_years_min) - 1.0:
+                excluded_reasons["experience"] += 1
+    return {
+        "pool": len(candidates),
+        "passed_count": len(passed),
+        "excluded_count": len(candidates) - len(passed),
+        "excluded_reasons": excluded_reasons,
+        "candidates": passed,
+    }

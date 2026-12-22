@@ -37,7 +37,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="Brief-to-Shortlist Copilot (Synthetic Prototype)",
+    title="Parakh (Synthetic Prototype)",
     version="0.3.0",
     lifespan=lifespan,
 )
@@ -230,7 +230,7 @@ def _split_imported_cv_lines(cv_text: str, skills: List[str]) -> List[tuple[int,
 def index():
     if WEB_INDEX.is_file():
         return FileResponse(WEB_INDEX)
-    return HTMLResponse("<h1>Brief-to-Shortlist Copilot</h1><p>UI not built yet.</p>")
+    return HTMLResponse("<h1>Parakh</h1><p>UI not built yet.</p>")
 
 
 @app.get("/tailwind.config.js")

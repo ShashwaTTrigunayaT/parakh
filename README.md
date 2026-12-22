@@ -1,4 +1,4 @@
-# Brief-to-Shortlist Copilot
+# Parakh
 
 ## 10-Line Summary
 1. Local-first prototype proving **Stages 1 & 2** of a recruiting copilot on synthetic test data (600 main CVs + 200 separate held-out-v2 CVs).

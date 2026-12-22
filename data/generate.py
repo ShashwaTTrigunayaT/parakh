@@ -1,0 +1,492 @@
+"""Seeded synthetic CV pool & planted-answer generator (Section 4).
+
+Generates exactly 600 synthetic CVs across 7 role families and populates SQLite:
+  - 300 planted CVs for the 15 test briefs (9 known-good + 11 near-misses/flagged per brief)
+  - 300 background noise CVs (separate random seed from planted test set)
+
+Everything is 100% synthetic. No real people, clients, or companies are used.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import sys
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from app.parser import parse_brief_rules
+from app.store import get_connection, init_db
+
+FIRST_NAMES = [
+    "Aarav", "Vivaan", "Aditya", "Rohan", "Karthik", "Nikhil", "Siddharth", "Arjun",
+    "Pranav", "Varun", "Kunal", "Harsh", "Dev", "Manish", "Gaurav", "Deepak",
+    "Ananya", "Diya", "Isha", "Kavya", "Meera", "Neha", "Pooja", "Priya",
+    "Riya", "Sakshi", "Sneha", "Tanvi", "Aishwarya", "Nandini", "Shruti", "Swati",
+]
+
+LAST_NAMES = [
+    "Patel", "Shah", "Mehta", "Desai", "Kulkarni", "Joshi", "Rao", "Nair",
+    "Iyer", "Menon", "Reddy", "Sharma", "Verma", "Gupta", "Agarwal", "Malhotra",
+    "Kapoor", "Bhatia", "Chopra", "Sinha", "Banerjee", "Chatterjee", "Sen", "Das",
+    "Kamble", "Pawar", "Chauhan", "Thakur", "Mishra", "Dubey",
+]
+
+CITIES = [
+    "Mumbai", "Pune", "Bengaluru", "Hyderabad", "Chennai", "Delhi NCR",
+    "Noida", "Gurugram", "Kolkata", "Ahmedabad", "Jaipur", "Indore", "Coimbatore",
+]
+
+COMPANIES = [
+    "ApexCorp Synthetic Ltd", "Meridian Goods Demo Pvt Ltd", "Northstar Industries (Synthetic)",
+    "Crestline Logistics Demo", "Silverline Systems (Synthetic)", "Verve Pharma Demo",
+    "Orchid Retail Synthetic", "Summit Manufacturing Demo", "Clearview FinServe (Synthetic)",
+    "BrightPath Solutions Demo",
+]
+
+ROLE_TEMPLATES: Dict[str, Dict[str, List[str]]] = {
+    "sales": {
+        "titles": ["Sales Manager", "Area Sales Manager", "Territory Sales Manager", "Key Account Manager", "Business Development Manager"],
+        "skills": ["distributor management", "modern trade", "general trade", "b2b sales", "channel sales", "primary sales", "secondary sales", "key account management"],
+        "extra_exp": [
+            "Expanded regional dealer footprint by {pct}% across assigned territories.",
+            "Managed monthly sales forecasting, pricing negotiations, and scheme rollouts.",
+            "Coordinated with supply chain to maintain on-time stock replenishment for top accounts.",
+        ],
+    },
+    "accounts": {
+        "titles": ["Senior Accountant", "Accountant", "Accounts Manager", "Finance Manager"],
+        "skills": ["gst", "tds", "tally", "sap fico", "reconciliation", "statutory audit", "mis reporting", "zoho books"],
+        "extra_exp": [
+            "Closed monthly and quarterly ledgers with zero audit qualifications.",
+            "Prepared bank reconciliations, AP/AR ageing schedules, and variance notes.",
+            "Filed timely statutory returns and supported external audit teams.",
+        ],
+    },
+    "hr": {
+        "titles": ["HR Manager", "HR Business Partner", "Talent Acquisition Specialist"],
+        "skills": ["statutory compliance", "employee relations", "payroll", "talent acquisition", "hris", "posh", "pf and esi"],
+        "extra_exp": [
+            "Reduced average time-to-hire by {pct}% through structured sourcing pipelines.",
+            "Conducted policy refreshers, grievance redressal, and quarterly engagement surveys.",
+            "Oversaw onboarding, attendance records, and annual appraisal cycles.",
+        ],
+    },
+    "operations": {
+        "titles": ["Operations Manager", "Plant Operations Lead", "Warehouse Manager"],
+        "skills": ["shift scheduling", "sla management", "warehouse management", "inventory management", "erp", "lean manufacturing", "5s"],
+        "extra_exp": [
+            "Led daily floor huddles to track throughput, safety, and dispatch SLAs.",
+            "Cut operational turnaround delays by {pct}% via workflow standardization.",
+            "Managed vendor rosters, equipment uptime logs, and shift handovers.",
+        ],
+    },
+    "it_support": {
+        "titles": ["IT Support Engineer", "Desktop Support Engineer", "Service Desk Analyst"],
+        "skills": ["active directory", "office 365", "servicenow", "ticketing", "windows server", "networking", "linux"],
+        "extra_exp": [
+            "Resolved L1/L2 endpoint and access tickets within SLA targets ({pct}% first-contact resolution).",
+            "Managed user onboarding, laptop imaging, and patch deployment schedules.",
+            "Documented troubleshooting runbooks and escalated network outages.",
+        ],
+    },
+    "quality": {
+        "titles": ["Quality Manager", "QA Engineer", "Quality Assurance Manager", "Quality Control Engineer"],
+        "skills": ["iso 9001", "gmp", "root cause analysis", "capa", "six sigma", "kaizen", "qa/qc", "audit"],
+        "extra_exp": [
+            "Reduced customer defect escapes by {pct}% through structured RCA workshops.",
+            "Maintained batch inspection logs, calibration calendars, and audit readiness.",
+            "Partnered with production teams to close corrective actions on schedule.",
+        ],
+    },
+    "supply_chain": {
+        "titles": ["Supply Chain Manager", "Procurement Manager", "Logistics Coordinator"],
+        "skills": ["demand planning", "vendor management", "sap mm", "inventory management", "procurement", "wms", "freight forwarding", "power bi"],
+        "extra_exp": [
+            "Negotiated annual rate contracts saving {pct}% across key material categories.",
+            "Tracked OTIF delivery metrics, safety stock norms, and lane utilization.",
+            "Automated weekly inventory dashboards for planning and finance reviews.",
+        ],
+    },
+}
+
+
+def _make_name(rng: random.Random) -> str:
+    return f"{rng.choice(FIRST_NAMES)} {rng.choice(LAST_NAMES)} (Synthetic)"
+
+
+def _build_cv_lines(
+    rng: random.Random,
+    title: str,
+    industry: str,
+    city: str,
+    total_exp: float,
+    skills: List[str],
+    exp_skills: List[str],
+    role_family: str,
+    date_gap: bool = False,
+) -> List[Tuple[str, str]]:
+    """Return list of (section, text) lines for a synthetic CV."""
+    tpl = ROLE_TEMPLATES[role_family]
+    lines: List[Tuple[str, str]] = []
+
+    lines.append((
+        "summary",
+        f"{title} with {total_exp:.1f} years of experience in {industry}, based in {city}.",
+    ))
+    lines.append((
+        "skills",
+        f"Key skills: {', '.join(skills)}.",
+    ))
+
+    comp1 = rng.choice(COMPANIES)
+    comp2 = rng.choice([c for c in COMPANIES if c != comp1])
+    if date_gap:
+        # Clear 11-month gap between Oct 2022 and Sep 2023.
+        span_recent = "Sep 2023 - Present"
+        span_prev = "Jan 2019 - Oct 2022"
+    else:
+        span_recent = "Jan 2023 - Present"
+        span_prev = "Jan 2019 - Dec 2022"
+
+    # Weave experience-backed skills directly into experience lines.
+    if exp_skills:
+        skill_phrase = ", ".join(exp_skills[:2])
+        lines.append((
+            "experience",
+            f"{title} at {comp1} ({span_recent}): Led hands-on delivery across {skill_phrase} in {industry}.",
+        ))
+        if len(exp_skills) > 2:
+            rest = ", ".join(exp_skills[2:])
+            lines.append((
+                "experience",
+                f"Previous Role at {comp2} ({span_prev}): Owned {rest} and weekly stakeholder reporting.",
+            ))
+        else:
+            lines.append((
+                "experience",
+                f"Previous Role at {comp2} ({span_prev}): {rng.choice(tpl['extra_exp']).format(pct=rng.randint(12, 34))}",
+            ))
+    else:
+        lines.append((
+            "experience",
+            f"{title} at {comp1} ({span_recent}): Handled day-to-day execution and team coordination in {industry}.",
+        ))
+        lines.append((
+            "experience",
+            f"Previous Role at {comp2} ({span_prev}): {rng.choice(tpl['extra_exp']).format(pct=rng.randint(10, 30))}",
+        ))
+
+    lines.append((
+        "experience",
+        f"Impact ({span_recent}): {rng.choice(tpl['extra_exp']).format(pct=rng.randint(10, 38))}",
+    ))
+    lines.append((
+        "education",
+        f"Bachelor's Degree, Synthetic State University ({rng.randint(2010, 2020)}).",
+    ))
+    return lines
+
+
+def _make_candidate_record(
+    cid: str,
+    rng: random.Random,
+    role_family: str,
+    title: str,
+    industry: str,
+    city: str,
+    willing_to_relocate: bool,
+    current_ctc: float,
+    expected_ctc: float,
+    notice_days: int,
+    total_exp: float,
+    skills: List[str],
+    exp_skills: List[str],
+    date_gap: bool = False,
+) -> Dict[str, object]:
+    cv_lines = _build_cv_lines(
+        rng=rng,
+        title=title,
+        industry=industry,
+        city=city,
+        total_exp=total_exp,
+        skills=skills,
+        exp_skills=exp_skills,
+        role_family=role_family,
+        date_gap=date_gap,
+    )
+    cv_text = "\n".join(text for _, text in cv_lines)
+    return {
+        "id": cid,
+        "synthetic_name": _make_name(rng),
+        "city": city,
+        "willing_to_relocate": int(willing_to_relocate),
+        "current_ctc_lpa": round(current_ctc, 1),
+        "expected_ctc_lpa": round(expected_ctc, 1),
+        "notice_days": int(notice_days),
+        "total_exp_years": round(total_exp, 1),
+        "current_title": title,
+        "skills": skills,
+        "cv_lines": [
+            {"line_no": i + 1, "section": sec, "text": txt}
+            for i, (sec, txt) in enumerate(cv_lines)
+        ],
+        "cv_text": cv_text,
+    }
+
+
+def generate_dataset(db_path: str | Path | None = None) -> Dict[str, object]:
+    """Generate 600 synthetic CVs, write SQLite DB + data/ground_truth.json."""
+    briefs = json.loads((ROOT / "data" / "briefs.json").read_text(encoding="utf-8"))
+    # Separate seeds: 2026 for planted test candidates, 42 for background pool noise.
+    rng_planted = random.Random(2026)
+    rng_bg = random.Random(42)
+
+    candidates: List[Dict[str, object]] = []
+    ground_truth: Dict[str, Dict[str, object]] = {}
+    counter = 0
+
+    def next_id() -> str:
+        nonlocal counter
+        counter += 1
+        return f"SYNTH-{counter:04d}"
+
+    # 1. Plant 9 known-good + 11 near-miss/flagged CVs per brief (15 * 20 = 300 CVs)
+    for brief in briefs:
+        bid = brief["id"]
+        role_family = brief["role_family"]
+        tpl = ROLE_TEMPLATES[role_family]
+        req = parse_brief_rules(brief["brief_text"])
+
+        title = req.title or tpl["titles"][0]
+        industry = req.industry or "General Corporate"
+        city = req.city or rng_planted.choice(CITIES)
+        exp_min = req.experience_years_min if req.experience_years_min is not None else 4.0
+        ctc_min = req.ctc_min_lpa if req.ctc_min_lpa is not None else 6.0
+        ctc_max = req.ctc_max_lpa if req.ctc_max_lpa is not None else 12.0
+        if ctc_min > ctc_max:
+            ctc_min, ctc_max = ctc_max, ctc_min
+        notice_max = req.notice_days_max if req.notice_days_max is not None else 45
+        musts = list(req.must_have) if req.must_have else tpl["skills"][:2]
+        nices = list(req.nice_to_have)
+
+        good_ids: List[str] = []
+        near_miss_ids: List[str] = []
+        planted_flags: Dict[str, List[str]] = {}
+
+        # 9 known-good candidates (clean pass, all must-haves in experience lines)
+        for i in range(9):
+            cid = next_id()
+            exp = max(exp_min + rng_planted.uniform(0.2, 2.8), 3.2)
+            expected = rng_planted.uniform(ctc_min, ctc_max)
+            current = max(2.0, expected * rng_planted.uniform(0.75, 0.9))
+            notice = max(0, min(notice_max, rng_planted.choice([0, 15, 30, 45, 60])))
+            include_nice = i < 5
+            skills = list(dict.fromkeys(musts + (nices if include_nice else []) + [rng_planted.choice(tpl["skills"])]))
+            exp_skills = list(dict.fromkeys(musts + (nices[:1] if include_nice else [])))
+            rec = _make_candidate_record(
+                cid, rng_planted, role_family, title, industry, city,
+                willing_to_relocate=False,
+                current_ctc=current, expected_ctc=expected,
+                notice_days=notice, total_exp=exp,
+                skills=skills, exp_skills=exp_skills, date_gap=False,
+            )
+            candidates.append(rec)
+            good_ids.append(cid)
+
+        # 11 near-misses / planted flag cases
+        # 3 missing one must-have
+        for _ in range(3):
+            cid = next_id()
+            subset = musts[:-1] if len(musts) > 1 else []
+            distractor = [s for s in tpl["skills"] if s not in musts][:2]
+            skills = list(dict.fromkeys(subset + distractor))
+            exp = max(exp_min + rng_planted.uniform(0.0, 2.0), 3.2)
+            expected = rng_planted.uniform(ctc_min, ctc_max)
+            rec = _make_candidate_record(
+                cid, rng_planted, role_family, title, industry, city,
+                willing_to_relocate=False,
+                current_ctc=expected * 0.85, expected_ctc=expected,
+                notice_days=min(notice_max, 30), total_exp=exp,
+                skills=skills, exp_skills=skills,
+            )
+            candidates.append(rec)
+            near_miss_ids.append(cid)
+
+        # 2 Notice mismatch (inside soft margin: +15 / +25 days)
+        for delta in (15, 25):
+            cid = next_id()
+            expected = rng_planted.uniform(ctc_min, ctc_max)
+            exp = max(exp_min + 1.0, 3.5)
+            rec = _make_candidate_record(
+                cid, rng_planted, role_family, title, industry, city,
+                willing_to_relocate=False,
+                current_ctc=expected * 0.85, expected_ctc=expected,
+                notice_days=notice_max + delta, total_exp=exp,
+                skills=list(dict.fromkeys(musts + nices)),
+                exp_skills=list(dict.fromkeys(musts)),
+            )
+            candidates.append(rec)
+            near_miss_ids.append(cid)
+            if req.notice_days_max is not None:
+                planted_flags[cid] = ["Notice mismatch"]
+
+        # 2 CTC out of band (inside soft margin: 1.06x - 1.12x max)
+        for mult in (1.06, 1.12):
+            cid = next_id()
+            expected = round(ctc_max * mult, 1)
+            exp = max(exp_min + 1.0, 3.5)
+            rec = _make_candidate_record(
+                cid, rng_planted, role_family, title, industry, city,
+                willing_to_relocate=False,
+                current_ctc=ctc_max * 0.92, expected_ctc=expected,
+                notice_days=min(notice_max, 30), total_exp=exp,
+                skills=list(dict.fromkeys(musts + nices)),
+                exp_skills=list(dict.fromkeys(musts)),
+            )
+            candidates.append(rec)
+            near_miss_ids.append(cid)
+            if req.ctc_max_lpa is not None:
+                planted_flags[cid] = ["CTC out of band"]
+
+        # 1 Date gap (> 6 months)
+        cid = next_id()
+        expected = rng_planted.uniform(ctc_min, ctc_max)
+        rec = _make_candidate_record(
+            cid, rng_planted, role_family, title, industry, city,
+            willing_to_relocate=False,
+            current_ctc=expected * 0.85, expected_ctc=expected,
+            notice_days=min(notice_max, 30), total_exp=max(exp_min + 1.0, 4.5),
+            skills=list(dict.fromkeys(musts + nices)),
+            exp_skills=list(dict.fromkeys(musts)),
+            date_gap=True,
+        )
+        candidates.append(rec)
+        near_miss_ids.append(cid)
+        planted_flags[cid] = ["Date gap"]
+
+        # 1 Title vs tenure ("Senior ..." with 2.4 yrs exp)
+        cid = next_id()
+        expected = rng_planted.uniform(ctc_min, ctc_max)
+        senior_title = title if "senior" in title.lower() else f"Senior {title}"
+        rec = _make_candidate_record(
+            cid, rng_planted, role_family, senior_title, industry, city,
+            willing_to_relocate=False,
+            current_ctc=expected * 0.85, expected_ctc=expected,
+            notice_days=min(notice_max, 30), total_exp=2.4,
+            skills=list(dict.fromkeys(musts + nices)),
+            exp_skills=list(dict.fromkeys(musts)),
+        )
+        candidates.append(rec)
+        near_miss_ids.append(cid)
+        planted_flags[cid] = ["Title vs tenure"]
+
+        # 1 Unsupported claim (must-have in skills list only, NOT in experience)
+        cid = next_id()
+        expected = rng_planted.uniform(ctc_min, ctc_max)
+        exp_without_first = musts[1:] if len(musts) > 1 else []
+        rec = _make_candidate_record(
+            cid, rng_planted, role_family, title, industry, city,
+            willing_to_relocate=False,
+            current_ctc=expected * 0.85, expected_ctc=expected,
+            notice_days=min(notice_max, 30), total_exp=max(exp_min + 0.8, 3.5),
+            skills=list(dict.fromkeys(musts + nices)),
+            exp_skills=exp_without_first,
+        )
+        candidates.append(rec)
+        near_miss_ids.append(cid)
+        if req.must_have:
+            planted_flags[cid] = ["Unsupported claim"]
+
+        # 1 Location flag (different city, willing_to_relocate=True)
+        cid = next_id()
+        other_city = rng_planted.choice([c for c in CITIES if c.lower() != city.lower()])
+        expected = rng_planted.uniform(ctc_min, ctc_max)
+        rec = _make_candidate_record(
+            cid, rng_planted, role_family, title, industry, other_city,
+            willing_to_relocate=True,
+            current_ctc=expected * 0.85, expected_ctc=expected,
+            notice_days=min(notice_max, 30), total_exp=max(exp_min + 0.5, 3.5),
+            skills=list(dict.fromkeys(musts + nices)),
+            exp_skills=list(dict.fromkeys(musts)),
+        )
+        candidates.append(rec)
+        near_miss_ids.append(cid)
+        if req.city is not None:
+            planted_flags[cid] = ["Location"]
+
+        ground_truth[bid] = {
+            "good_ids": good_ids,
+            "near_miss_ids": near_miss_ids,
+            "planted_flags": planted_flags,
+        }
+
+    # 2. Background noise pool to reach exactly 600 CVs (300 background CVs)
+    families = list(ROLE_TEMPLATES.keys())
+    while len(candidates) < 600:
+        cid = next_id()
+        fam = rng_bg.choice(families)
+        tpl = ROLE_TEMPLATES[fam]
+        title = rng_bg.choice(tpl["titles"])
+        industry = rng_bg.choice(["FMCG", "Pharma", "Manufacturing", "Logistics", "IT / Software", "Retail", "BFSI", "Automotive", "E-commerce", "Healthcare"])
+        city = rng_bg.choice(CITIES)
+        reloc = rng_bg.random() < 0.25
+        exp = round(rng_bg.uniform(1.5, 11.5), 1)
+        expected = round(rng_bg.uniform(4.5, 22.0), 1)
+        current = round(max(2.5, expected * rng_bg.uniform(0.75, 0.92)), 1)
+        notice = rng_bg.choice([0, 15, 30, 45, 60, 90])
+        chosen_skills = rng_bg.sample(tpl["skills"], k=min(len(tpl["skills"]), rng_bg.randint(2, 4)))
+        rec = _make_candidate_record(
+            cid, rng_bg, fam, title, industry, city,
+            willing_to_relocate=reloc,
+            current_ctc=current, expected_ctc=expected,
+            notice_days=notice, total_exp=exp,
+            skills=chosen_skills, exp_skills=chosen_skills,
+            date_gap=(rng_bg.random() < 0.08),
+        )
+        candidates.append(rec)
+
+    # 3. Write SQLite database cleanly
+    target_db = init_db(db_path)
+    with get_connection(target_db) as conn:
+        conn.execute("DELETE FROM cv_lines")
+        conn.execute("DELETE FROM candidates")
+        for c in candidates:
+            conn.execute(
+                """
+                INSERT INTO candidates (
+                    id, synthetic_name, city, willing_to_relocate,
+                    current_ctc_lpa, expected_ctc_lpa, notice_days,
+                    total_exp_years, current_title, skills_json, cv_text, embedding
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+                """,
+                (
+                    c["id"], c["synthetic_name"], c["city"], c["willing_to_relocate"],
+                    c["current_ctc_lpa"], c["expected_ctc_lpa"], c["notice_days"],
+                    c["total_exp_years"], c["current_title"], json.dumps(c["skills"]), c["cv_text"],
+                ),
+            )
+            conn.executemany(
+                "INSERT INTO cv_lines (candidate_id, line_no, section, text) VALUES (?, ?, ?, ?)",
+                [(c["id"], ln["line_no"], ln["section"], ln["text"]) for ln in c["cv_lines"]],
+            )
+        conn.commit()
+
+    gt_path = ROOT / "data" / "ground_truth.json"
+    gt_payload = {
+        "seed_background": 42,
+        "seed_planted": 2026,
+        "total_candidates": len(candidates),
+        "briefs": ground_truth,
+    }
+    gt_path.write_text(json.dumps(gt_payload, indent=2), encoding="utf-8")
+    return gt_payload
+
+
+if __name__ == "__main__":
+    summary = generate_dataset()
+    print(f"Generated {summary['total_candidates']} synthetic CVs for {len(summary['briefs'])} briefs.")

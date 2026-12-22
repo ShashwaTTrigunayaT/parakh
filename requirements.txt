@@ -5,8 +5,11 @@ pydantic==2.10.4
 pytest==8.3.4
 httpx==0.28.1
 
-# Stage 2 dependencies (install when building Stage 2)
-# numpy==2.2.1
-# rank-bm25==0.2.2
+# Stage 2 retrieval & evaluation dependencies
+numpy>=2.0.0
+rank-bm25==0.2.2
+scikit-learn>=1.5.0
+
+# Optional heavy neural models (not installed by default; automatic fallback used)
 # sentence-transformers==3.3.1
 # torch>=2.2.0

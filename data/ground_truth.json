@@ -1,0 +1,751 @@
+{
+  "seed_background": 42,
+  "seed_planted": 2026,
+  "total_candidates": 600,
+  "briefs": {
+    "B01": {
+      "good_ids": [
+        "SYNTH-0001",
+        "SYNTH-0002",
+        "SYNTH-0003",
+        "SYNTH-0004",
+        "SYNTH-0005",
+        "SYNTH-0006",
+        "SYNTH-0007",
+        "SYNTH-0008",
+        "SYNTH-0009"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0010",
+        "SYNTH-0011",
+        "SYNTH-0012",
+        "SYNTH-0013",
+        "SYNTH-0014",
+        "SYNTH-0015",
+        "SYNTH-0016",
+        "SYNTH-0017",
+        "SYNTH-0018",
+        "SYNTH-0019",
+        "SYNTH-0020"
+      ],
+      "planted_flags": {
+        "SYNTH-0013": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0014": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0015": [
+          "CTC out of band"
+        ],
+        "SYNTH-0016": [
+          "CTC out of band"
+        ],
+        "SYNTH-0017": [
+          "Date gap"
+        ],
+        "SYNTH-0018": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0019": [
+          "Unsupported claim"
+        ],
+        "SYNTH-0020": [
+          "Location"
+        ]
+      }
+    },
+    "B02": {
+      "good_ids": [
+        "SYNTH-0021",
+        "SYNTH-0022",
+        "SYNTH-0023",
+        "SYNTH-0024",
+        "SYNTH-0025",
+        "SYNTH-0026",
+        "SYNTH-0027",
+        "SYNTH-0028",
+        "SYNTH-0029"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0030",
+        "SYNTH-0031",
+        "SYNTH-0032",
+        "SYNTH-0033",
+        "SYNTH-0034",
+        "SYNTH-0035",
+        "SYNTH-0036",
+        "SYNTH-0037",
+        "SYNTH-0038",
+        "SYNTH-0039",
+        "SYNTH-0040"
+      ],
+      "planted_flags": {
+        "SYNTH-0033": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0034": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0035": [
+          "CTC out of band"
+        ],
+        "SYNTH-0036": [
+          "CTC out of band"
+        ],
+        "SYNTH-0037": [
+          "Date gap"
+        ],
+        "SYNTH-0038": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0039": [
+          "Unsupported claim"
+        ],
+        "SYNTH-0040": [
+          "Location"
+        ]
+      }
+    },
+    "B03": {
+      "good_ids": [
+        "SYNTH-0041",
+        "SYNTH-0042",
+        "SYNTH-0043",
+        "SYNTH-0044",
+        "SYNTH-0045",
+        "SYNTH-0046",
+        "SYNTH-0047",
+        "SYNTH-0048",
+        "SYNTH-0049"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0050",
+        "SYNTH-0051",
+        "SYNTH-0052",
+        "SYNTH-0053",
+        "SYNTH-0054",
+        "SYNTH-0055",
+        "SYNTH-0056",
+        "SYNTH-0057",
+        "SYNTH-0058",
+        "SYNTH-0059",
+        "SYNTH-0060"
+      ],
+      "planted_flags": {
+        "SYNTH-0053": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0054": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0055": [
+          "CTC out of band"
+        ],
+        "SYNTH-0056": [
+          "CTC out of band"
+        ],
+        "SYNTH-0057": [
+          "Date gap"
+        ],
+        "SYNTH-0058": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0059": [
+          "Unsupported claim"
+        ],
+        "SYNTH-0060": [
+          "Location"
+        ]
+      }
+    },
+    "B04": {
+      "good_ids": [
+        "SYNTH-0061",
+        "SYNTH-0062",
+        "SYNTH-0063",
+        "SYNTH-0064",
+        "SYNTH-0065",
+        "SYNTH-0066",
+        "SYNTH-0067",
+        "SYNTH-0068",
+        "SYNTH-0069"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0070",
+        "SYNTH-0071",
+        "SYNTH-0072",
+        "SYNTH-0073",
+        "SYNTH-0074",
+        "SYNTH-0075",
+        "SYNTH-0076",
+        "SYNTH-0077",
+        "SYNTH-0078",
+        "SYNTH-0079",
+        "SYNTH-0080"
+      ],
+      "planted_flags": {
+        "SYNTH-0077": [
+          "Date gap"
+        ],
+        "SYNTH-0078": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0079": [
+          "Unsupported claim"
+        ]
+      }
+    },
+    "B05": {
+      "good_ids": [
+        "SYNTH-0081",
+        "SYNTH-0082",
+        "SYNTH-0083",
+        "SYNTH-0084",
+        "SYNTH-0085",
+        "SYNTH-0086",
+        "SYNTH-0087",
+        "SYNTH-0088",
+        "SYNTH-0089"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0090",
+        "SYNTH-0091",
+        "SYNTH-0092",
+        "SYNTH-0093",
+        "SYNTH-0094",
+        "SYNTH-0095",
+        "SYNTH-0096",
+        "SYNTH-0097",
+        "SYNTH-0098",
+        "SYNTH-0099",
+        "SYNTH-0100"
+      ],
+      "planted_flags": {
+        "SYNTH-0093": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0094": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0095": [
+          "CTC out of band"
+        ],
+        "SYNTH-0096": [
+          "CTC out of band"
+        ],
+        "SYNTH-0097": [
+          "Date gap"
+        ],
+        "SYNTH-0098": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0099": [
+          "Unsupported claim"
+        ],
+        "SYNTH-0100": [
+          "Location"
+        ]
+      }
+    },
+    "B06": {
+      "good_ids": [
+        "SYNTH-0101",
+        "SYNTH-0102",
+        "SYNTH-0103",
+        "SYNTH-0104",
+        "SYNTH-0105",
+        "SYNTH-0106",
+        "SYNTH-0107",
+        "SYNTH-0108",
+        "SYNTH-0109"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0110",
+        "SYNTH-0111",
+        "SYNTH-0112",
+        "SYNTH-0113",
+        "SYNTH-0114",
+        "SYNTH-0115",
+        "SYNTH-0116",
+        "SYNTH-0117",
+        "SYNTH-0118",
+        "SYNTH-0119",
+        "SYNTH-0120"
+      ],
+      "planted_flags": {
+        "SYNTH-0113": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0114": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0115": [
+          "CTC out of band"
+        ],
+        "SYNTH-0116": [
+          "CTC out of band"
+        ],
+        "SYNTH-0117": [
+          "Date gap"
+        ],
+        "SYNTH-0118": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0119": [
+          "Unsupported claim"
+        ],
+        "SYNTH-0120": [
+          "Location"
+        ]
+      }
+    },
+    "B07": {
+      "good_ids": [
+        "SYNTH-0121",
+        "SYNTH-0122",
+        "SYNTH-0123",
+        "SYNTH-0124",
+        "SYNTH-0125",
+        "SYNTH-0126",
+        "SYNTH-0127",
+        "SYNTH-0128",
+        "SYNTH-0129"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0130",
+        "SYNTH-0131",
+        "SYNTH-0132",
+        "SYNTH-0133",
+        "SYNTH-0134",
+        "SYNTH-0135",
+        "SYNTH-0136",
+        "SYNTH-0137",
+        "SYNTH-0138",
+        "SYNTH-0139",
+        "SYNTH-0140"
+      ],
+      "planted_flags": {
+        "SYNTH-0133": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0134": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0135": [
+          "CTC out of band"
+        ],
+        "SYNTH-0136": [
+          "CTC out of band"
+        ],
+        "SYNTH-0137": [
+          "Date gap"
+        ],
+        "SYNTH-0138": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0139": [
+          "Unsupported claim"
+        ],
+        "SYNTH-0140": [
+          "Location"
+        ]
+      }
+    },
+    "B08": {
+      "good_ids": [
+        "SYNTH-0141",
+        "SYNTH-0142",
+        "SYNTH-0143",
+        "SYNTH-0144",
+        "SYNTH-0145",
+        "SYNTH-0146",
+        "SYNTH-0147",
+        "SYNTH-0148",
+        "SYNTH-0149"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0150",
+        "SYNTH-0151",
+        "SYNTH-0152",
+        "SYNTH-0153",
+        "SYNTH-0154",
+        "SYNTH-0155",
+        "SYNTH-0156",
+        "SYNTH-0157",
+        "SYNTH-0158",
+        "SYNTH-0159",
+        "SYNTH-0160"
+      ],
+      "planted_flags": {
+        "SYNTH-0155": [
+          "CTC out of band"
+        ],
+        "SYNTH-0156": [
+          "CTC out of band"
+        ],
+        "SYNTH-0157": [
+          "Date gap"
+        ],
+        "SYNTH-0158": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0159": [
+          "Unsupported claim"
+        ]
+      }
+    },
+    "B09": {
+      "good_ids": [
+        "SYNTH-0161",
+        "SYNTH-0162",
+        "SYNTH-0163",
+        "SYNTH-0164",
+        "SYNTH-0165",
+        "SYNTH-0166",
+        "SYNTH-0167",
+        "SYNTH-0168",
+        "SYNTH-0169"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0170",
+        "SYNTH-0171",
+        "SYNTH-0172",
+        "SYNTH-0173",
+        "SYNTH-0174",
+        "SYNTH-0175",
+        "SYNTH-0176",
+        "SYNTH-0177",
+        "SYNTH-0178",
+        "SYNTH-0179",
+        "SYNTH-0180"
+      ],
+      "planted_flags": {
+        "SYNTH-0173": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0174": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0175": [
+          "CTC out of band"
+        ],
+        "SYNTH-0176": [
+          "CTC out of band"
+        ],
+        "SYNTH-0177": [
+          "Date gap"
+        ],
+        "SYNTH-0178": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0179": [
+          "Unsupported claim"
+        ],
+        "SYNTH-0180": [
+          "Location"
+        ]
+      }
+    },
+    "B10": {
+      "good_ids": [
+        "SYNTH-0181",
+        "SYNTH-0182",
+        "SYNTH-0183",
+        "SYNTH-0184",
+        "SYNTH-0185",
+        "SYNTH-0186",
+        "SYNTH-0187",
+        "SYNTH-0188",
+        "SYNTH-0189"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0190",
+        "SYNTH-0191",
+        "SYNTH-0192",
+        "SYNTH-0193",
+        "SYNTH-0194",
+        "SYNTH-0195",
+        "SYNTH-0196",
+        "SYNTH-0197",
+        "SYNTH-0198",
+        "SYNTH-0199",
+        "SYNTH-0200"
+      ],
+      "planted_flags": {
+        "SYNTH-0193": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0194": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0195": [
+          "CTC out of band"
+        ],
+        "SYNTH-0196": [
+          "CTC out of band"
+        ],
+        "SYNTH-0197": [
+          "Date gap"
+        ],
+        "SYNTH-0198": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0199": [
+          "Unsupported claim"
+        ],
+        "SYNTH-0200": [
+          "Location"
+        ]
+      }
+    },
+    "B11": {
+      "good_ids": [
+        "SYNTH-0201",
+        "SYNTH-0202",
+        "SYNTH-0203",
+        "SYNTH-0204",
+        "SYNTH-0205",
+        "SYNTH-0206",
+        "SYNTH-0207",
+        "SYNTH-0208",
+        "SYNTH-0209"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0210",
+        "SYNTH-0211",
+        "SYNTH-0212",
+        "SYNTH-0213",
+        "SYNTH-0214",
+        "SYNTH-0215",
+        "SYNTH-0216",
+        "SYNTH-0217",
+        "SYNTH-0218",
+        "SYNTH-0219",
+        "SYNTH-0220"
+      ],
+      "planted_flags": {
+        "SYNTH-0213": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0214": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0215": [
+          "CTC out of band"
+        ],
+        "SYNTH-0216": [
+          "CTC out of band"
+        ],
+        "SYNTH-0217": [
+          "Date gap"
+        ],
+        "SYNTH-0218": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0219": [
+          "Unsupported claim"
+        ],
+        "SYNTH-0220": [
+          "Location"
+        ]
+      }
+    },
+    "B12": {
+      "good_ids": [
+        "SYNTH-0221",
+        "SYNTH-0222",
+        "SYNTH-0223",
+        "SYNTH-0224",
+        "SYNTH-0225",
+        "SYNTH-0226",
+        "SYNTH-0227",
+        "SYNTH-0228",
+        "SYNTH-0229"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0230",
+        "SYNTH-0231",
+        "SYNTH-0232",
+        "SYNTH-0233",
+        "SYNTH-0234",
+        "SYNTH-0235",
+        "SYNTH-0236",
+        "SYNTH-0237",
+        "SYNTH-0238",
+        "SYNTH-0239",
+        "SYNTH-0240"
+      ],
+      "planted_flags": {
+        "SYNTH-0237": [
+          "Date gap"
+        ],
+        "SYNTH-0238": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0239": [
+          "Unsupported claim"
+        ],
+        "SYNTH-0240": [
+          "Location"
+        ]
+      }
+    },
+    "B13": {
+      "good_ids": [
+        "SYNTH-0241",
+        "SYNTH-0242",
+        "SYNTH-0243",
+        "SYNTH-0244",
+        "SYNTH-0245",
+        "SYNTH-0246",
+        "SYNTH-0247",
+        "SYNTH-0248",
+        "SYNTH-0249"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0250",
+        "SYNTH-0251",
+        "SYNTH-0252",
+        "SYNTH-0253",
+        "SYNTH-0254",
+        "SYNTH-0255",
+        "SYNTH-0256",
+        "SYNTH-0257",
+        "SYNTH-0258",
+        "SYNTH-0259",
+        "SYNTH-0260"
+      ],
+      "planted_flags": {
+        "SYNTH-0253": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0254": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0255": [
+          "CTC out of band"
+        ],
+        "SYNTH-0256": [
+          "CTC out of band"
+        ],
+        "SYNTH-0257": [
+          "Date gap"
+        ],
+        "SYNTH-0258": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0259": [
+          "Unsupported claim"
+        ],
+        "SYNTH-0260": [
+          "Location"
+        ]
+      }
+    },
+    "B14": {
+      "good_ids": [
+        "SYNTH-0261",
+        "SYNTH-0262",
+        "SYNTH-0263",
+        "SYNTH-0264",
+        "SYNTH-0265",
+        "SYNTH-0266",
+        "SYNTH-0267",
+        "SYNTH-0268",
+        "SYNTH-0269"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0270",
+        "SYNTH-0271",
+        "SYNTH-0272",
+        "SYNTH-0273",
+        "SYNTH-0274",
+        "SYNTH-0275",
+        "SYNTH-0276",
+        "SYNTH-0277",
+        "SYNTH-0278",
+        "SYNTH-0279",
+        "SYNTH-0280"
+      ],
+      "planted_flags": {
+        "SYNTH-0273": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0274": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0275": [
+          "CTC out of band"
+        ],
+        "SYNTH-0276": [
+          "CTC out of band"
+        ],
+        "SYNTH-0277": [
+          "Date gap"
+        ],
+        "SYNTH-0278": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0279": [
+          "Unsupported claim"
+        ],
+        "SYNTH-0280": [
+          "Location"
+        ]
+      }
+    },
+    "B15": {
+      "good_ids": [
+        "SYNTH-0281",
+        "SYNTH-0282",
+        "SYNTH-0283",
+        "SYNTH-0284",
+        "SYNTH-0285",
+        "SYNTH-0286",
+        "SYNTH-0287",
+        "SYNTH-0288",
+        "SYNTH-0289"
+      ],
+      "near_miss_ids": [
+        "SYNTH-0290",
+        "SYNTH-0291",
+        "SYNTH-0292",
+        "SYNTH-0293",
+        "SYNTH-0294",
+        "SYNTH-0295",
+        "SYNTH-0296",
+        "SYNTH-0297",
+        "SYNTH-0298",
+        "SYNTH-0299",
+        "SYNTH-0300"
+      ],
+      "planted_flags": {
+        "SYNTH-0293": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0294": [
+          "Notice mismatch"
+        ],
+        "SYNTH-0295": [
+          "CTC out of band"
+        ],
+        "SYNTH-0296": [
+          "CTC out of band"
+        ],
+        "SYNTH-0297": [
+          "Date gap"
+        ],
+        "SYNTH-0298": [
+          "Title vs tenure"
+        ],
+        "SYNTH-0299": [
+          "Unsupported claim"
+        ],
+        "SYNTH-0300": [
+          "Location"
+        ]
+      }
+    }
+  }
+}

@@ -6,7 +6,9 @@ import json
 import os
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
@@ -681,6 +683,53 @@ def _extract_json_object(raw_content: str) -> str:
     return content
 
 
+def _load_dotenv_if_present() -> None:
+    """Load key=value pairs from brief-to-shortlist/.env without overriding existing env vars."""
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.is_file():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and val and key not in os.environ:
+            os.environ[key] = val
+
+
+def _call_gemini_api(redacted_brief: str, error_feedback: Optional[str] = None) -> str:
+    api_key = os.environ["GEMINI_API_KEY"]
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    user_msg = f"Client brief:\n{redacted_brief}"
+    if error_feedback:
+        user_msg += f"\n\nYour previous output failed validation: {error_feedback}. Return corrected JSON only."
+
+    encoded_model = urllib.parse.quote(model, safe="")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{encoded_model}:generateContent"
+    payload = {
+        "system_instruction": {"parts": [{"text": LLM_SYSTEM_PROMPT}]},
+        "contents": [{"role": "user", "parts": [{"text": user_msg}]}],
+        "generationConfig": {
+            "temperature": 0,
+            "responseMimeType": "application/json",
+        },
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    return body["candidates"][0]["content"]["parts"][0]["text"]
+
+
 def _call_groq_api(redacted_brief: str, error_feedback: Optional[str] = None) -> str:
     api_key = os.environ["GROQ_API_KEY"]
     model = os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant")
@@ -741,6 +790,9 @@ def _call_anthropic_api(redacted_brief: str, error_feedback: Optional[str] = Non
 
 
 def _default_llm_caller() -> Tuple[Optional[str], Optional[Callable[[str, Optional[str]], str]]]:
+    _load_dotenv_if_present()
+    if os.environ.get("GEMINI_API_KEY"):
+        return "llm_gemini", _call_gemini_api
     if os.environ.get("GROQ_API_KEY"):
         return "llm_groq", _call_groq_api
     if os.environ.get("ANTHROPIC_API_KEY"):
@@ -787,7 +839,9 @@ def parse_brief(
                 warnings.append(f"LLM request failed; fell back to rule-based parser ({exc}).")
                 break
     elif use_llm:
-        warnings.append("No LLM API key configured (GROQ_API_KEY or ANTHROPIC_API_KEY); used rule-based fallback.")
+        warnings.append(
+            "No LLM API key configured (GEMINI_API_KEY, GROQ_API_KEY, or ANTHROPIC_API_KEY); used rule-based fallback."
+        )
 
     if requirement is None:
         requirement = parse_brief_rules(redaction.redacted_text)

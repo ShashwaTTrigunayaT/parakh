@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brief-to-Shortlist Copilot (Synthetic Prototype)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --mark-bg: #fef08a;
+      --radius: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .badge-synth {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .funnel-strip {
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .funnel-steps {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .funnel-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .funnel-pill span { color: var(--primary); }
+    /* Option 2: Focused Master-Detail Shortlist (wider center column for CV quotes) */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1.8fr) 310px;
+      gap: 12px;
+      padding: 12px 16px;
+      min-height: 0;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-subtle);
+      flex-shrink: 0;
+    }
+    .panel-header h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .panel-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    textarea, input[type="text"], input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-subtle); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+    .btn-danger { color: var(--danger); border-color: #fecaca; background: var(--danger-soft); }
+    .btn-row { display: flex; gap: 8px; }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .questions-box {
+      border: 1px solid #fde68a;
+      background: var(--warn-soft);
+      border-radius: 8px;
+      padding: 9px 10px;
+    }
+    .questions-box h3 {
+      margin: 0 0 6px;
+      font-size: 11.5px;
+      color: var(--warn);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .q-item {
+      font-size: 12px;
+      margin: 4px 0;
+      padding-left: 8px;
+      border-left: 2px solid #f59e0b;
+    }
+    .q-item.conflict { border-left-color: var(--danger); color: var(--danger); }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12.5px;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+    .cand-name { font-size: 14px; font-weight: 700; }
+    .cand-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .evidence-block {
+      background: var(--surface-subtle);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 6px 6px 0;
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+    .evidence-sec {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+    mark {
+      background: var(--mark-bg);
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .flags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .flag-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+    }
+    .flag-clean {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid #a7f3d0;
+    }
+    .approve-item {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+    .status-ok {
+      font-size: 12px;
+      color: var(--ok);
+      background: var(--ok-soft);
+      border: 1px solid #a7f3d0;
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 10px;
+      width: min(760px, 100%);
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .modal-body { overflow-y: auto; padding: 12px 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-subtle); font-size: 11px; text-transform: uppercase; color: var(--text-muted); }
+    code { font-size: 11px; background: var(--surface-subtle); padding: 1px 4px; border-radius: 4px; }
+    .empty { color: var(--text-muted); font-size: 12.5px; padding: 18px 8px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <h1>Brief-to-Shortlist Copilot</h1>
+      <span class="badge-synth">SYNTHETIC DATA ONLY</span>
+    </div>
+    <div class="header-actions">
+      <span id="parserModeBadge" style="font-size:11.5px;color:var(--text-muted);">Ready</span>
+      <button class="btn btn-sm" id="viewLogBtn">View Log</button>
+    </div>
+  </header>
+
+  <div class="funnel-strip">
+    <div class="funnel-steps">
+      <span class="funnel-pill">Pool: <span id="fPool">600</span></span>
+      <span>→</span>
+      <span class="funnel-pill">Passed Filters: <span id="fPassed">—</span></span>
+      <span>→</span>
+      <span class="funnel-pill">Ranked Top: <span id="fRanked">—</span></span>
+      <span id="fLatency" style="margin-left:8px;"></span>
+    </div>
+    <div id="fModels">Rule-based fallback ready (no API key required)</div>
+  </div>
+
+  <main>
+    <!-- Panel 1: Brief -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>1. Brief</h2>
+      </div>
+      <div class="panel-body">
+        <div>
+          <label for="briefText">Client brief (raw text)</label>
+          <textarea id="briefText">Need a Sales Manager for our FMCG client in Pune. 5+ years experience. Must have distributor management. Nice to have modern trade. CTC 8-10 LPA, notice max 60 days.</textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="parseBtn" style="flex:1;">Parse Brief</button>
+          <button class="btn" id="searchBtn" style="flex:1;">Search Pool</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500;">
+          <input type="checkbox" id="useLlmCheck" style="width:auto;" />
+          Use LLM parser (redacted first; auto-falls back to rules)
+        </label>
+
+        <div class="field-grid">
+          <div><label for="fTitle">Title</label><input id="fTitle" type="text" placeholder="null" /></div>
+          <div><label for="fIndustry">Industry</label><input id="fIndustry" type="text" placeholder="null" /></div>
+          <div><label for="fCity">City</label><input id="fCity" type="text" placeholder="null" /></div>
+          <div><label for="fExp">Min Exp (yrs)</label><input id="fExp" type="number" step="0.5" placeholder="null" /></div>
+          <div><label for="fCtcMin">CTC Min (LPA)</label><input id="fCtcMin" type="number" step="0.5" placeholder="null" /></div>
+          <div><label for="fCtcMax">CTC Max (LPA)</label><input id="fCtcMax" type="number" step="0.5" placeholder="null" /></div>
+          <div><label for="fNotice">Notice Max (days)</label><input id="fNotice" type="number" step="1" placeholder="null" /></div>
+          <div><label for="fMust">Must-have (comma)</label><input id="fMust" type="text" placeholder="comma-separated" /></div>
+        </div>
+        <div>
+          <label for="fNice">Nice-to-have (comma)</label>
+          <input id="fNice" type="text" placeholder="comma-separated" />
+        </div>
+
+        <div class="questions-box" id="questionsBox" style="display:none;">
+          <h3>Client Questions (Templates)</h3>
+          <div id="questionsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 2: Shortlist (widest column — Option 2 Master-Detail) -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>2. Shortlist — Verbatim Evidence &amp; Verify-on-Call Flags</h2>
+        <span id="shortlistCount" style="font-size:11.5px;color:var(--text-muted);">0 candidates</span>
+      </div>
+      <div class="panel-body" id="shortlistBody">
+        <div class="empty">Click <strong>Parse Brief</strong> then <strong>Search Pool</strong> to rank the 600 synthetic CVs with verbatim evidence lines.</div>
+      </div>
+    </section>
+
+    <!-- Panel 3: Approve -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>3. Approve &amp; Export</h2>
+      </div>
+      <div class="panel-body">
+        <div class="status-note">
+          Writes a local CSV and an audit log entry. <strong>Nothing is sent externally.</strong>
+        </div>
+        <div id="approveList" style="display:flex;flex-direction:column;gap:6px;">
+          <div class="empty">Approved shortlist preview will appear here.</div>
+        </div>
+        <button class="btn btn-primary" id="approveBtn" disabled>Approve and Export CSV</button>
+        <div id="approveStatus"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="logModal">
+    <div class="modal">
+      <div class="panel-header">
+        <h2>Audit Log (Last 20 Events)</h2>
+        <button class="btn btn-sm" id="closeLogBtn">Close</button>
+      </div>
+      <div class="modal-body" id="logModalBody">Loading...</div>
+    </div>
+  </div>
+
+  <script>
+    let currentRequirement = null;
+    let currentShortlist = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightTerms(quote, terms) {
+      let safe = escapeHtml(quote);
+      const sorted = [...new Set(terms || [])].filter(Boolean).sort((a, b) => b.length - a.length);
+      for (const term of sorted) {
+        const escTerm = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        safe = safe.replace(new RegExp(`(${escTerm})`, "gi"), "<mark>$1</mark>");
+      }
+      return safe;
+    }
+
+    function readRequirementFromForm() {
+      const numOrNull = (id) => {
+        const v = $(id).value.trim();
+        return v === "" ? null : Number(v);
+      };
+      const strOrNull = (id) => {
+        const v = $(id).value.trim();
+        return v === "" ? null : v;
+      };
+      const list = (id) => $(id).value.split(",").map(x => x.trim()).filter(Boolean);
+      return {
+        title: strOrNull("fTitle"),
+        industry: strOrNull("fIndustry"),
+        city: strOrNull("fCity"),
+        experience_years_min: numOrNull("fExp"),
+        ctc_min_lpa: numOrNull("fCtcMin"),
+        ctc_max_lpa: numOrNull("fCtcMax"),
+        notice_days_max: numOrNull("fNotice"),
+        must_have: list("fMust"),
+        nice_to_have: list("fNice"),
+        missing: currentRequirement?.missing || [],
+        conflicts: currentRequirement?.conflicts || [],
+      };
+    }
+
+    function fillForm(req) {
+      $("fTitle").value = req.title ?? "";
+      $("fIndustry").value = req.industry ?? "";
+      $("fCity").value = req.city ?? "";
+      $("fExp").value = req.experience_years_min ?? "";
+      $("fCtcMin").value = req.ctc_min_lpa ?? "";
+      $("fCtcMax").value = req.ctc_max_lpa ?? "";
+      $("fNotice").value = req.notice_days_max ?? "";
+      $("fMust").value = (req.must_have || []).join(", ");
+      $("fNice").value = (req.nice_to_have || []).join(", ");
+    }
+
+    function renderQuestions(questions) {
+      const box = $("questionsBox");
+      const list = $("questionsList");
+      if (!questions || questions.length === 0) {
+        box.style.display = "none";
+        list.innerHTML = "";
+        return;
+      }
+      box.style.display = "block";
+      list.innerHTML = questions.map(q =>
+        `<div class="q-item ${q.kind === "conflict" ? "conflict" : ""}"><strong>${escapeHtml(q.kind)}: ${escapeHtml(q.field)}</strong> — ${escapeHtml(q.question)}</div>`
+      ).join("");
+    }
+
+    function renderShortlist() {
+      const body = $("shortlistBody");
+      $("shortlistCount").textContent = `${currentShortlist.length} candidate${currentShortlist.length === 1 ? "" : "s"}`;
+      if (currentShortlist.length === 0) {
+        body.innerHTML = `<div class="empty">No candidates in shortlist.</div>`;
+        $("approveList").innerHTML = `<div class="empty">No candidates selected.</div>`;
+        $("approveBtn").disabled = true;
+        return;
+      }
+
+      body.innerHTML = currentShortlist.map((c, idx) => {
+        const evidenceHtml = (c.evidence || []).map(ev => `
+          <div class="evidence-block">
+            <div class="evidence-sec">Verbatim CV line · ${escapeHtml(ev.section)} #${ev.line_no}</div>
+            <div>“${highlightTerms(ev.quote, ev.matched_terms)}”</div>
+          </div>
+        `).join("") || `<div class="evidence-block">No matching evidence line found.</div>`;
+
+        const flagsHtml = (c.flags && c.flags.length)
+          ? c.flags.map(f => `<span class="flag-pill" title="${escapeHtml(f.reason)}">Verify: ${escapeHtml(f.type)}</span>`).join("")
+          : `<span class="flag-clean">No flags</span>`;
+
+        return `
+          <article class="card">
+            <div class="card-top">
+              <div style="display:flex;align-items:flex-start;">
+                <span class="rank-badge">#${idx + 1}</span>
+                <div>
+                  <div class="cand-name">${escapeHtml(c.synthetic_name)}</div>
+                  <div class="cand-meta">
+                    ${escapeHtml(c.current_title)} · ${escapeHtml(c.city)} · ${c.total_exp_years} yrs ·
+                    Exp CTC ${c.expected_ctc_lpa} LPA · Notice ${c.notice_days}d · <code>${escapeHtml(c.id)}</code>
+                  </div>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-sm" onclick="moveCandidate(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>Up</button>
+                <button class="btn btn-sm" onclick="moveCandidate(${idx}, 1)" ${idx === currentShortlist.length - 1 ? "disabled" : ""}>Down</button>
+                <button class="btn btn-sm btn-danger" onclick="removeCandidate(${idx})">Remove</button>
+              </div>
+            </div>
+            ${evidenceHtml}
+            <div class="flags-row">${flagsHtml}</div>
+          </article>
+        `;
+      }).join("");
+
+      $("approveList").innerHTML = currentShortlist.map((c, idx) => `
+        <div class="approve-item">
+          <span><strong>#${idx + 1}</strong> ${escapeHtml(c.synthetic_name)}</span>
+          <span style="color:var(--text-muted);">${c.flags.length ? `${c.flags.length} flag` : "clean"}</span>
+        </div>
+      `).join("");
+      $("approveBtn").disabled = false;
+    }
+
+    async function moveCandidate(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= currentShortlist.length) return;
+      [currentShortlist[idx], currentShortlist[target]] = [currentShortlist[target], currentShortlist[idx]];
+      renderShortlist();
+      await fetch("/api/reorder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          candidate_ids: currentShortlist.map(c => c.id),
+          action_note: delta < 0 ? "move_up" : "move_down",
+        }),
+      });
+    }
+
+    async function removeCandidate(idx) {
+      const removed = currentShortlist.splice(idx, 1)[0];
+      renderShortlist();
+      await fetch("/api/reorder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          candidate_ids: currentShortlist.map(c => c.id),
+          action_note: `removed_${removed.id}`,
+        }),
+      });
+    }
+
+    $("parseBtn").addEventListener("click", async () => {
+      const brief_text = $("briefText").value.trim();
+      if (!brief_text) return;
+      $("parserModeBadge").textContent = "Parsing...";
+      const resp = await fetch("/api/parse-brief", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brief_text, use_llm: $("useLlmCheck").checked }),
+      });
+      const data = await resp.json();
+      currentRequirement = data.requirement;
+      fillForm(data.requirement);
+      renderQuestions(data.questions);
+      $("parserModeBadge").textContent = `Parsed via ${data.parser_mode} (${data.redaction.total_redactions} redacted)`;
+    });
+
+    $("searchBtn").addEventListener("click", async () => {
+      const requirement = readRequirementFromForm();
+      $("shortlistBody").innerHTML = `<div class="empty">Searching 600 synthetic CVs...</div>`;
+      $("approveStatus").innerHTML = "";
+      const resp = await fetch("/api/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requirement,
+          raw_brief: $("briefText").value.trim(),
+          top_k_final: 7,
+        }),
+      });
+      const data = await resp.json();
+      $("fPool").textContent = data.funnel.pool;
+      $("fPassed").textContent = data.funnel.passed_filters;
+      $("fRanked").textContent = data.funnel.ranked;
+      $("fLatency").textContent = `Latency: ${data.latency_seconds}s`;
+      $("fModels").textContent = `Retrieval: bm25 + ${data.models.vector_retrieval} · Rerank: ${data.models.reranker}`;
+      currentShortlist = data.shortlist;
+      renderShortlist();
+    });
+
+    $("approveBtn").addEventListener("click", async () => {
+      const payload = {
+        brief_title: $("fTitle").value.trim() || null,
+        candidates: currentShortlist.map((c, idx) => ({
+          rank: idx + 1,
+          id: c.id,
+          synthetic_name: c.synthetic_name,
+          current_title: c.current_title,
+          city: c.city,
+          expected_ctc_lpa: c.expected_ctc_lpa,
+          notice_days: c.notice_days,
+          total_exp_years: c.total_exp_years,
+          evidence_quotes: (c.evidence || []).map(e => e.quote),
+          flags: (c.flags || []).map(f => f.type),
+        })),
+      };
+      const resp = await fetch("/api/approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      $("approveStatus").innerHTML = `<div class="status-ok">Approved &amp; exported <strong>${data.count}</strong> candidates to <code>exports/${escapeHtml(data.csv_file)}</code> (audit #${data.audit_id}). Nothing sent externally.</div>`;
+    });
+
+    $("viewLogBtn").addEventListener("click", async () => {
+      $("logModal").classList.add("open");
+      const resp = await fetch("/api/audit?limit=20");
+      const data = await resp.json();
+      if (!data.events.length) {
+        $("logModalBody").innerHTML = `<div class="empty">No audit events yet.</div>`;
+        return;
+      }
+      $("logModalBody").innerHTML = `
+        <table>
+          <thead><tr><th>ID</th><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Payload</th></tr></thead>
+          <tbody>
+            ${data.events.map(e => `
+              <tr>
+                <td>#${e.id}</td>
+                <td>${escapeHtml(e.timestamp.slice(11, 19))}</td>
+                <td>${escapeHtml(e.actor)}</td>
+                <td><code>${escapeHtml(e.action)}</code></td>
+                <td><code>${escapeHtml(JSON.stringify(e.payload))}</code></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    });
+    $("closeLogBtn").addEventListener("click", () => $("logModal").classList.remove("open"));
+    $("logModal").addEventListener("click", (e) => { if (e.target === $("logModal")) $("logModal").classList.remove("open"); });
+  </script>
+</body>
+</html>

@@ -20,6 +20,7 @@ from .store import init_db
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_INDEX = ROOT / "web" / "index.html"
+WEB_TAILWIND = ROOT / "web" / "tailwind.config.js"
 EXPORTS_DIR = ROOT / "exports"
 
 
@@ -76,6 +77,13 @@ def index():
     if WEB_INDEX.is_file():
         return FileResponse(WEB_INDEX)
     return HTMLResponse("<h1>Brief-to-Shortlist Copilot</h1><p>UI not built yet.</p>")
+
+
+@app.get("/tailwind.config.js")
+def tailwind_config():
+    if WEB_TAILWIND.is_file():
+        return FileResponse(WEB_TAILWIND, media_type="application/javascript")
+    raise HTTPException(status_code=404, detail="tailwind.config.js not found")
 
 
 @app.get("/health")
